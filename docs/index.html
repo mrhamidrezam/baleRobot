@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مستندات جامع baleRobot — کتابخانه پایتون API بازو (پیام‌رسان بله)</title>
+  
+  <!-- SEO & Social Meta -->
+  <meta name="description" content="کتابخانه کامل، مدرن، پرسرعت و تایپ‌شده‌ی پایتون برای API بازوی پیام‌رسان بله با پشتیبانی از Sync و Async، پرداخت کیف‌پول، اعتبارسنجی مینی‌اپ‌ها و متدهای اختصاصی askReview و inquireTransaction.">
+  <meta name="keywords" content="bale, bale bot, bale robot, پایتون, ربات بله, بازو, مستندات بله, bale api, bale python sdk, fastapi, webhook">
+  <meta name="author" content="Hamidreza (mrhamidrezam)">
+  <meta property="og:title" content="baleRobot — کتابخانه کامل پایتون برای API بازوی بله">
+  <meta property="og:description" content="مستندات رسمی و جامع پکیج baleRobot. همگام و ناهمگام، پرداخت کیف‌پول بله، مینی‌اپ‌ها و ارسال رسانه‌ها.">
+  <meta property="og:image" content="https://mrhamidrezam.github.io/baleRobot/assets/banner.svg">
+  <meta property="og:url" content="https://mrhamidrezam.github.io/baleRobot/">
+  <meta property="og:type" content="website">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Prism.js Syntax Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    /* Custom Prism Dark Tweaks */
+    code[class*="language-"], pre[class*="language-"] {
+      font-family: var(--font-mono) !important;
+      direction: ltr !important;
+      text-align: left !important;
+      font-size: 0.92rem;
+      background: transparent !important;
+      text-shadow: none !important;
+    }
+    .token.keyword { color: #f472b6 !important; font-weight: 600; }
+    .token.string { color: #4cebb4 !important; }
+    .token.function { color: #60a5fa !important; }
+    .token.comment { color: #64748b !important; font-style: italic; }
+    .token.number { color: #fbbf24 !important; }
+    .token.boolean { color: #f59e0b !important; }
+    .token.operator { color: #94a3b8 !important; }
+    .token.class-name { color: #a78bfa !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="top-nav">
+    <div class="nav-container">
+      
+      <!-- Brand Identity -->
+      <a href="#hero" class="brand-group">
+        <img src="assets/logo.svg" alt="لوگوی baleRobot" class="brand-logo">
+        <div class="brand-text">
+          <div class="brand-title">
+            baleRobot
+            <span class="brand-version">v0.1.0</span>
+          </div>
+          <span class="brand-desc">کتابخانه پایتون برای بازوی بله</span>
+        </div>
+      </a>
+
+      <!-- Search Trigger Button -->
+      <button class="search-trigger-btn" id="openSearchBtn" aria-label="جستجو در مستندات">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span class="search-text">جستجو در متدها و راهنما...</span>
+        <span class="search-shortcut">Ctrl+K</span>
+      </button>
+
+      <!-- Global Code Mode Switcher & Links -->
+      <div class="nav-actions">
+        <!-- Sync/Async Switcher -->
+        <div class="mode-switcher-wrap" title="تغییر حالت پیش‌فرض کدهای صفحه">
+          <button class="mode-btn active" data-mode="async">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polyline></svg>
+            Async
+          </button>
+          <button class="mode-btn" data-mode="sync">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            Sync
+          </button>
+        </div>
+
+        <!-- Social & Repo Links -->
+        <div class="nav-icon-links">
+          <a href="https://github.com/mrhamidrezam/baleRobot" target="_blank" rel="noopener noreferrer" class="icon-btn" title="مخزن گیت‌هاب baleRobot">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+            </svg>
+          </a>
+          <a href="https://pypi.org/project/baleRobot/" target="_blank" rel="noopener noreferrer" class="icon-btn" title="صفحه پکیج در PyPI">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16.5 9.4 7.55 4.24a1.78 1.78 0 0 0-2.5 1.55v12.42a1.78 1.78 0 0 0 2.5 1.55l8.95-5.16a1.78 1.78 0 0 0 0-3.1Z"></path>
+            </svg>
+          </a>
+          <a href="https://docs.bale.ai/" target="_blank" rel="noopener noreferrer" class="icon-btn" title="مستندات رسمی بازو (docs.bale.ai)">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Mobile Drawer Toggle -->
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="منو">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="hero">
+    <div class="hero-glow-1"></div>
+    <div class="hero-glow-2"></div>
+
+    <div class="hero-content">
+      <div class="hero-pill">
+        <span class="hero-pill-dot"></span>
+        <span>منطبق ۱۰۰٪ با مستندات رسمی بازو (docs.bale.ai)</span>
+      </div>
+
+      <h1 class="hero-title">
+        کتابخانه مدرن، پرسرعت و تایپ‌شده‌ی
+        <br>
+        <span class="hero-gradient-text">پایتون برای پیام‌رسان بله</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        توسعه داده شده بر پایه معماری مدرن بر مبنای <code>httpx</code> با پشتیبانی کامل از متدهای همگام و ناهمگام، پرداخت با کیف‌پول ریالی بله، اعتبارسنجی مینی‌اپ‌ها، ارسال آلبوم و انواع رسانه‌ها، و قابلیت‌های انحصاری بله نظیر <code>askReview</code> و <code>inquireTransaction</code>.
+      </p>
+
+      <!-- Terminal Install Card -->
+      <div class="hero-install-box">
+        <div class="hero-install-code">
+          <span class="cmd-prompt">$</span>
+          <span>pip install baleRobot</span>
+        </div>
+        <button class="copy-install-btn" id="copyInstallBtn" title="کپی دستور نصب">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>کپی دستور</span>
+        </button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="hero-cta-group">
+        <a href="#quickstart" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          شروع سریع در ۵ دقیقه
+        </a>
+        <a href="#api-reference" class="btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          مرجع تعاملی ۵۶ متد بله
+        </a>
+        <a href="https://github.com/mrhamidrezam/baleRobot" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          ستاره دادن در گیت‌هاب
+        </a>
+      </div>
+
+      <!-- Highlights Grid -->
+      <div class="hero-features-grid">
+        <div class="feature-pill-card">
+          <div class="feature-icon-badge">⚡</div>
+          <h3 class="feature-title">دوگانه Sync و Async</h3>
+          <p class="feature-desc">کلاینت‌های مجزای <code>AsyncBaleClient</code> و <code>BaleClient</code> با رابط برنامه‌نویسی یکسان برای اسکریپت‌های سبک یا اپلیکیشن‌های مقیاس‌پذیر FastAPI.</p>
+        </div>
+
+        <div class="feature-pill-card">
+          <div class="feature-icon-badge">🛡️</div>
+          <h3 class="feature-title">تایپینگ و مدل‌های کامل</h3>
+          <p class="feature-desc">پشتیبانی ۱۰۰٪ از تایپ هینت‌های پایتون، تایپ‌های دقیق برای اعضا، آپدیت‌ها، پیام‌ها، بدون خطای MyPy با مستندات توضیحی به زبان فارسی.</p>
+        </div>
+
+        <div class="feature-pill-card">
+          <div class="feature-icon-badge">💳</div>
+          <h3 class="feature-title">پرداخت کیف‌پول بله</h3>
+          <p class="feature-desc">صدور صورتحساب به ریال (<code>sendInvoice</code>)، مدیریت مهلت ده‌ثانیه‌ای <code>preCheckoutQuery</code> و استعلام لحظه‌ای با <code>inquireTransaction</code>.</p>
+        </div>
+
+        <div class="feature-pill-card">
+          <div class="feature-icon-badge">⭐</div>
+          <h3 class="feature-title">امکانات اختصاصی بله</h3>
+          <p class="feature-desc">فرم رسمی رضایت‌سنجی <code>askReview</code>، یادداشت آنی زیرمتن (Inline Note)، اعتبارسنجی MiniApp و API کسب‌وکاری ارسال انبوه.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Docs Wrapper (Sidebar + Main Content) -->
+  <div class="docs-wrapper">
+
+    <!-- Right Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-search-box">
+        <input type="text" class="sidebar-search-input" id="sidebarSearchInput" placeholder="فیلتر منو...">
+        <svg class="sidebar-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+
+      <nav class="sidebar-nav-group">
+        <div class="sidebar-heading">شروع و نصب</div>
+        <a href="#installation" class="sidebar-link">
+          <span>۱. نصب و پیش‌نیازها</span>
+        </a>
+        <a href="#quickstart" class="sidebar-link">
+          <span>۲. شروع سریع (Sync / Async)</span>
+        </a>
+
+        <div class="sidebar-heading">دریافت پیام‌ها</div>
+        <a href="#long-polling" class="sidebar-link">
+          <span>۳. آپدیت‌ها (Long Polling)</span>
+        </a>
+        <a href="#webhook" class="sidebar-link">
+          <span>۴. وب‌هوک با FastAPI</span>
+        </a>
+
+        <div class="sidebar-heading">پیام‌ها و رسانه</div>
+        <a href="#media" class="sidebar-link">
+          <span>۵. ارسال انواع رسانه و دانلود</span>
+        </a>
+        <a href="#formatting" class="sidebar-link">
+          <span>۶. مارک‌داون و یادداشت آنی</span>
+          <span class="sidebar-badge bale-special">بله</span>
+        </a>
+        <a href="#keyboards" class="sidebar-link">
+          <span>۷. دکمه‌ها و کیبوردها</span>
+        </a>
+
+        <div class="sidebar-heading">قابلیت‌های اختصاصی بله</div>
+        <a href="#payments" class="sidebar-link">
+          <span>۸. کیف‌پول و پرداخت بله</span>
+          <span class="sidebar-badge bale-special">کیف‌پول</span>
+        </a>
+        <a href="#ask-review" class="sidebar-link">
+          <span>۹. رضایت‌سنجی (askReview)</span>
+          <span class="sidebar-badge bale-special">انحصاری</span>
+        </a>
+        <a href="#miniapp" class="sidebar-link">
+          <span>۱۰. اعتبارسنجی مینی‌اپ‌ها</span>
+        </a>
+        <a href="#business" class="sidebar-link">
+          <span>۱۱. API ارسال انبوه کسب‌وکاری</span>
+        </a>
+
+        <div class="sidebar-heading">مدیریت و خطاها</div>
+        <a href="#chats" class="sidebar-link">
+          <span>۱۲. مدیریت گروه، کانال و اعضا</span>
+        </a>
+        <a href="#errors" class="sidebar-link">
+          <span>۱۳. مدیریت خطاها و تلاش مجدد</span>
+        </a>
+
+        <div class="sidebar-heading">مرجع کامل</div>
+        <a href="#api-reference" class="sidebar-link">
+          <span>۱۴. مرجع تعاملی ۵۶ متد</span>
+          <span class="sidebar-badge">۵۶ متد</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Documentation Articles -->
+    <main class="main-content">
+
+      <!-- 1. Installation -->
+      <section class="doc-section" id="installation">
+        <span class="section-tag">فصل اول</span>
+        <h2 class="section-title">نصب و پیش‌نیازها</h2>
+        <p class="section-lead">
+          کتابخانه <code>baleRobot</code> در مخزن رسمی پایتون (PyPI) ثبت شده و به راحتی با ابزار <code>pip</code> قابل دریافت است.
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">ترمینال</span>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+          <div class="code-body">
+            <pre><code class="language-bash">pip install baleRobot</code></pre>
+          </div>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-icon">💡</div>
+          <div class="callout-body">
+            <strong>سازگاری با نسخه‌های پایتون</strong>
+            کتابخانه نیازمند <strong>پایتون ۳.۱۰ به بالا</strong> (شامل ۳.۱۰، ۳.۱۱، ۳.۱۲، ۳.۱۳ و ۳.۱۴) است و هسته شبکه آن از کلاینت استاندارد و پرسرعت <code>httpx</code> قدرت می‌گیرد.
+          </div>
+        </div>
+
+        <p>اگر تمایل دارید پروژه را برای مشارکت یا تست توسعه دهید:</p>
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">نصب توسعه</span>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+          <div class="code-body">
+            <pre><code class="language-bash">git clone https://github.com/mrhamidrezam/baleRobot.git
+cd baleRobot
+pip install -e ".[test]"
+pytest</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Quickstart -->
+      <section class="doc-section" id="quickstart">
+        <span class="section-tag">فصل دوم</span>
+        <h2 class="section-title">شروع سریع (Quickstart)</h2>
+        <p class="section-lead">
+          تنها با چند خط کد، بازوی شما با سرورهای بله ارتباط برقرار کرده و پیام می‌فرستد. از نوار بالای صفحه می‌توانید حالت کدهای صفحه را بین <strong>Async</strong> و <strong>Sync</strong> تغییر دهید.
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <div class="code-tabs">
+              <button class="code-tab-btn active" data-mode="async">AsyncBaleClient</button>
+              <button class="code-tab-btn" data-mode="sync">BaleClient (همگام)</button>
+            </div>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+
+          <!-- Async Panel -->
+          <div class="code-body code-panel" data-mode="async">
+            <pre><code class="language-python">import asyncio
+from baleRobot import AsyncBaleClient, InlineKeyboardMarkup
+
+async def main() -> None:
+    # ساخت کلاینت ناهمگام با Context Manager ایمن
+    async with AsyncBaleClient("YOUR_BOT_TOKEN") as client:
+        # تست توکن و دریافت مشخصات بازو
+        me = await client.get_me()
+        print(f"بازوی متصل شد: @{me.username} ({me.first_name})")
+
+        # ساخت کیبورد شیشه‌ای با متد ساده‌ی quick
+        keyboard = InlineKeyboardMarkup.quick([
+            [("درباره ما", "about"), "پشتیبانی"],
+            [("وب‌سایت رسمی", "https://ble.ir")],
+        ])
+
+        # ارسال پیام
+        chat_id = 123456789  # شناسه عددی گفتگوی کاربر در بله
+        await client.send_message(
+            chat_id=chat_id,
+            text=f"سلام! من بازوی رسمی {me.first_name} هستم.",
+            reply_markup=keyboard,
+        )
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+          </div>
+
+          <!-- Sync Panel -->
+          <div class="code-body code-panel" data-mode="sync" style="display: none;">
+            <pre><code class="language-python">from baleRobot import BaleClient, InlineKeyboardMarkup
+
+# حالت همگام (Sync) مناسب برای اسکریپت‌ها، کرون‌جاب‌ها و پروژه‌های عادی پایتون
+with BaleClient("YOUR_BOT_TOKEN") as client:
+    me = client.get_me()
+    print(f"بازو متصل شد: @{me.username} ({me.first_name})")
+
+    keyboard = InlineKeyboardMarkup.quick([
+        [("درباره ما", "about"), "پشتیبانی"],
+        [("وب‌سایت رسمی", "https://ble.ir")],
+    ])
+
+    client.send_message(
+        chat_id=123456789,
+        text=f"سلام {me.first_name}!",
+        reply_markup=keyboard,
+    )</code></pre>
+          </div>
+        </div>
+
+        <div class="callout info">
+          <div class="callout-icon">ℹ️</div>
+          <div class="callout-body">
+            <strong>نحوه دریافت توکن بازو</strong>
+            وارد پیام‌رسان بله شوید، به بازوی رسمی <code>@BotFather</code> پیام دهید، دستور <code>/newbot</code> را ارسال کنید و نام و نام‌کاربری بازوی خود را مشخص نمایید تا توکن اختصاصی برای شما صادر شود.
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Long Polling -->
+      <section class="doc-section" id="long-polling">
+        <span class="section-tag">فصل سوم</span>
+        <h2 class="section-title">دریافت آپدیت‌ها با Long Polling</h2>
+        <p class="section-lead">
+          ساده‌ترین روش برای دریافت آنی پیام‌ها و دستورات کاربران بدون نیاز به داشتن دامنه، هاست یا گواهی SSL، استفاده از تابع <code>run_polling</code> است.
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <div class="code-tabs">
+              <button class="code-tab-btn active" data-mode="async">run_polling (Async)</button>
+              <button class="code-tab-btn" data-mode="sync">run_polling_sync (Sync)</button>
+            </div>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+
+          <div class="code-body code-panel" data-mode="async">
+            <pre><code class="language-python">import asyncio
+from baleRobot import AsyncBaleClient, Update, run_polling
+
+client = AsyncBaleClient("YOUR_BOT_TOKEN")
+
+async def update_handler(update: Update) -> None:
+    # 1. پاسخ به کلیک‌های دکمه شیشه‌ای (Callback Query)
+    if update.callback_query is not None:
+        cb = update.callback_query
+        print(f"کاربر {cb.from_user.id} روی {cb.data} زد")
+        await client.answer_callback_query(cb.id, text="درخواست شما پردازش شد")
+        return
+
+    # 2. بررسی پیام ورودی
+    msg = update.effective_message
+    if msg is None:
+        return
+
+    # پردازش دستور شروع /start
+    if msg.command == "start":
+        await client.send_message(msg.chat_id, "سلام! به بازوی بله خوش آمدید 🚀")
+    elif msg.text:
+        # نمایش انیمیشن در حال نوشتن (Typing Action)
+        await client.send_chat_action(msg.chat_id, "typing")
+        await asyncio.sleep(0.5)
+        await client.send_message(msg.chat_id, f"شما گفتید: {msg.text}")
+
+async def main():
+    # skip_pending=True باعث می‌شود پیام‌های قدیمی که حین خاموش بودن بازو آمده‌اند ایگنور شوند
+    await run_polling(client, update_handler, skip_pending=True)
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+          </div>
+
+          <div class="code-body code-panel" data-mode="sync" style="display: none;">
+            <pre><code class="language-python">from baleRobot import BaleClient, Update, run_polling_sync
+
+client = BaleClient("YOUR_BOT_TOKEN")
+
+def update_handler(update: Update) -> None:
+    msg = update.effective_message
+    if msg and msg.command == "start":
+        client.send_message(msg.chat_id, "خوش آمدید! (حالت همگام)")
+    elif msg and msg.text:
+        client.send_message(msg.chat_id, f"دریافت شد: {msg.text}")
+
+# اجرای حلقه دریافت پیام به صورت همگام
+run_polling_sync(client, update_handler, skip_pending=True)</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Webhook -->
+      <section class="doc-section" id="webhook">
+        <span class="section-tag">فصل چهارم</span>
+        <h2 class="section-title">وب‌هوک با FastAPI</h2>
+        <p class="section-lead">
+          برای محیط‌های عملیاتی و مقیاس‌پذیر، وب‌هوک بهترین انتخاب است. سرورهای بله به محض ارسال پیام توسط کاربر، آن را به آدرس سرور شما POST می‌کنند.
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">FastAPI Webhook Handler</span>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+          <div class="code-body">
+            <pre><code class="language-python">from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request, Header, HTTPException
+from baleRobot import AsyncBaleClient, parse_update
+
+BOT_TOKEN = "YOUR_BOT_TOKEN"
+WEBHOOK_URL = "https://yourdomain.com/webhook"
+SECRET_TOKEN = "SUPER_SECRET_RANDOM_STRING"
+
+client = AsyncBaleClient(BOT_TOKEN)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # هنگام روشن شدن سرور، وب‌هوک در بله ثبت می‌شود
+    await client.set_webhook(WEBHOOK_URL, secret_token=SECRET_TOKEN)
+    yield
+    # هنگام توقف سرور کلاینت با امنیت بسته می‌شود
+    await client.aclose()
+
+app = FastAPI(lifespan=lifespan)
+
+@app.post("/webhook")
+async def handle_bale_webhook(
+    request: Request,
+    x_bale_bot_api_secret_token: str | None = Header(None),
+):
+    # اعتبارسنجی سکرت توکن جهت جلوگیری از درخواست‌های جعلی
+    if x_bale_bot_api_secret_token != SECRET_TOKEN:
+        raise HTTPException(status_code=403, detail="Invalid secret token")
+
+    data = await request.json()
+    update = parse_update(data)
+    
+    msg = update.effective_message
+    if msg and msg.text:
+        await client.send_message(msg.chat_id, f"وب‌هوک پاسخ داد: {msg.text}")
+
+    # سرور بله انتظار دریافت status 200 با بدنه {"ok": True} دارد
+    return {"ok": True}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Media & Files -->
+      <section class="doc-section" id="media">
+        <span class="section-tag">فصل پنجم</span>
+        <h2 class="section-title">ارسال انواع رسانه‌ها و دانلود فایل‌ها</h2>
+        <p class="section-lead">
+          کتابخانه <code>baleRobot</code> تمام روش‌های استاندارد تامین فایل را به شکل شفاف مدیریت می‌کند: شناسه فایل (<code>file_id</code>)، لینک اینترنتی (<code>URL</code>)، مسیر روی دیسک (<code>Path</code>)، بایت‌های خام (<code>bytes</code>) یا شیء <code>InputFile</code>.
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">ارسال رسانه‌ها و آلبوم</span>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+          <div class="code-body">
+            <pre><code class="language-python">from pathlib import Path
+from baleRobot import InputFile, InputMediaPhoto, InputMediaVideo
+
+# 1. ارسال تصویر (با فایل محلی یا لینک وب یا file_id)
+await client.send_photo(chat_id, Path("banner.png"), caption="تصویر از روی هارد")
+await client.send_photo(chat_id, "https://ble.ir/static/logo.png", caption="تصویر از وب")
+await client.send_photo(chat_id, "AgACAgIAAxkBAAI...", caption="ارسال با file_id بدون آپلود مجدد")
+
+# 2. ارسال ویدیو، فایل PDF و پیام صوتی (Voice)
+await client.send_document(chat_id, Path("catalog.pdf"), caption="کاتالوگ محصولات")
+await client.send_video(chat_id, Path("clip.mp4"), caption="ویدیوی راهنما")
+await client.send_voice(chat_id, InputFile("voice_note.ogg"))
+
+# 3. ارسال آلبوم چندتایی (مدیا گروپ) — آپلود اتوماتیک از هارد با مکانیزم attach://
+await client.send_media_group(chat_id, [
+    InputMediaPhoto(Path("pic1.jpg"), caption="گزارش تصویری رویداد"),
+    InputMediaPhoto(Path("pic2.jpg")),
+    InputMediaPhoto("https://example.com/pic3.jpg"),
+])
+
+# 4. دریافت اطلاعات فایل و دانلود آن بر روی سرور
+info = await client.get_file("AgACAgIAAxkBAAI...")
+print(f"اندازه فایل: {info.file_size} بایت | مسیر: {info.file_path}")
+
+# دانلود مستقیم بایت‌ها یا ذخیره در فایل مقصد
+content_bytes = await client.download_file(info, destination="downloads/received_file.jpg")</code></pre>
+          </div>
+        </div>
+
+        <div class="callout warning">
+          <div class="callout-icon">⚠️</div>
+          <div class="callout-body">
+            <strong>مدت اعتبار لینک‌های دانلود بله</strong>
+            طبق پروتکل امنیتی بله، لینک مستقیم دانلود فایل‌ها حداکثر <strong>یک ساعت</strong> معتبر است. برای ذخیره دائمی فایل، آن را بلافاصله با متد <code>download_file</code> دانلود و ذخیره نمایید.
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Formatting & Bale Inline Notes -->
+      <section class="doc-section" id="formatting">
+        <span class="section-tag exclusive">ویژگی ویژه بله</span>
+        <h2 class="section-title">قواعد مارک‌داون و یادداشت آنی (Inline Note)</h2>
+        <p class="section-lead">
+          پیام‌رسان بله افزون بر فرمت‌های استاندارد مارک‌داون (پررنگ، مورب، کد، پیوند)، دارای قابلیت منحصربه‌فرد <strong>یادداشت آنی</strong> است. کلمات با یک خط‌چین زیرین مشخص شده و لمس آن‌ها پنجره پاپ‌آپ توضیحی نمایش می‌دهد!
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">توابع کمکی فرمت متن و یادداشت آنی</span>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+          <div class="code-body">
+            <pre><code class="language-python">from baleRobot import bold, italic, code, link, inline_note
+
+# فرمت‌بندی استاندارد
+message = (
+    f"{bold('سلام دوست عزیز!')}\n"
+    f"از بازوی ما در {link('پیام‌رسان بله', 'https://ble.ir')} استفاده کنید.\n"
+    f"کد پیگیری شما: {code('TRX-94827')}"
+)
+await client.send_message(chat_id, message)
+
+# قابلیت انحصاری بله: یادداشت آنی (Inline Note)
+# سینتکس بله: ```[کلمه اصلی]متن توضیحات پاپ‌آپ```
+note_text = (
+    "برای ورود به بخش " +
+    inline_note("کیف‌پول بله", "کیف‌پول ریالی رسمی بله برای انتقال وجه و پرداخت قبوض") +
+    " روی منوی پایین ضربه بزنید."
+)
+await client.send_message(chat_id, note_text)</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Keyboards -->
+      <section class="doc-section" id="keyboards">
+        <span class="section-tag">فصل هفتم</span>
+        <h2 class="section-title">کیبوردهای شیشه‌ای و دکمه‌های معمولی</h2>
+        <p class="section-lead">
+          ساخت دکمه‌ها در <code>baleRobot</code> با متد هوشمند <code>.quick()</code> به راحت‌ترین شکل ممکن طراحی شده است؛ می‌توانید از رشته‌های ساده یا تاپل‌های دو مقداری برای ساخت سریع سطرها و ستون‌ها استفاده کنید.
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">کیبوردهای شیشه‌ای و کیبورد منو</span>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+          <div class="code-body">
+            <pre><code class="language-python">from baleRobot import (
+    InlineKeyboardMarkup,
+    ReplyKeyboardMarkup,
+    ReplyKeyboardRemove,
+    KeyboardButton,
+)
+
+# 1. کیبورد شیشه‌ای (Inline Keyboard) با دکمه‌های وب‌اپ و بازخوانی
+inline_kb = InlineKeyboardMarkup.quick([
+    [("🛒 مشاهده فروشگاه", "open_shop"), ("📞 پشتیبانی", "support")],
+    [{"text": "🚀 باز کردن مینی‌اپ", "web_app": {"url": "https://myapp.ir/app"}}],
+    [("🔗 کانال رسمی در بله", "https://ble.ir/bale_channel")],
+])
+
+await client.send_message(chat_id, "یکی از گزینه‌ها را انتخاب فرمایید:", reply_markup=inline_kb)
+
+# 2. کیبورد معمولی (Reply Keyboard) با دکمه درخواست ارسال شماره تلفن احراز هویت
+reply_kb = ReplyKeyboardMarkup.quick([
+    [KeyboardButton("📱 ارسال شماره تماس من جهت احراز", request_contact=True)],
+    ["لیست تراکنش‌ها", "تنظیمات"],
+], resize_keyboard=True)
+
+await client.send_message(chat_id, "لطفاً شماره تلفن خود را ارسال نمایید:", reply_markup=reply_kb)
+
+# 3. بستن و حذف کیبورد
+await client.send_message(chat_id, "منو بسته شد.", reply_markup=ReplyKeyboardRemove())</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Payments & Wallet -->
+      <section class="doc-section" id="payments">
+        <span class="section-tag exclusive">سیستم پرداخت ریالی</span>
+        <h2 class="section-title">پرداخت با کیف‌پول بله (فاکتور و استعلام)</h2>
+        <p class="section-lead">
+          بله برخلاف تلگرام، متصل به <strong>شبکه بانکی و کیف‌پول رسمی ریالی</strong> است. با بازوی خود می‌توانید برای کاربر فاکتور پرداخت آنلاین به ریال صادر کرده و تراکنش را استعلام نمایید.
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">جریان کامل صدور فاکتور و استعلام</span>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+          <div class="code-body">
+            <pre><code class="language-python">from baleRobot import LabeledPrice, AsyncBaleClient, Update
+
+client = AsyncBaleClient("YOUR_BOT_TOKEN")
+
+# ۱. صدور فاکتور به ریال
+async def send_order_invoice(chat_id: int):
+    await client.send_invoice(
+        chat_id=chat_id,
+        title="خرید اشتراک طلایی",
+        description="دسترسی نامحدود ۳۰ روزه به خدمات بات",
+        payload="order_id_10492",        # شناسه سفارش در دیتابیس شما
+        provider_token="WALLET-...",    # توکن درگاه کیف‌پول دریافتی از BotFather
+        prices=[
+            LabeledPrice(label="اشتراک طلایی", amount=250_000), # مبالغ به ریال
+            LabeledPrice(label="مالیات بر ارزش افزوده", amount=25_000),
+        ],
+    )
+
+# ۲. تایید پیش از پرداخت (Pre-Checkout Query) — مهلت پاسخ حداکثر ۱۰ ثانیه!
+async def handle_pre_checkout(update: Update):
+    if update.pre_checkout_query:
+        query = update.pre_checkout_query
+        # بررسی موجودی کالا یا وضعیت سفارش در دیتابیس
+        can_fulfill = True
+        if can_fulfill:
+            await client.answer_pre_checkout_query(query.id, ok=True)
+        else:
+            await client.answer_pre_checkout_query(
+                query.id, 
+                ok=False, 
+                error_message="متاسفانه ظرفیت این اشتراک به پایان رسیده است."
+            )
+
+# ۳. متد انحصاری بله: استعلام وضعیت تراکنش در هر زمان
+async def check_transaction(transaction_id: str):
+    tx = await client.inquire_transaction(transaction_id)
+    print(f"وضعیت: {tx.status} | مبلغ: {tx.amount} ریال | زمان: {tx.created_at}")</code></pre>
+          </div>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-icon">💡</div>
+          <div class="callout-body">
+            <strong>توکن تست کیف‌پول بله</strong>
+            برای تست بدون کسر وجه واقعی در محیط آزمایشی، می‌توانید از توکن تست رسمی بله استفاده فرمایید:
+            <br>
+            <code>WALLET-TEST-1111111111111111</code>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. askReview -->
+      <section class="doc-section" id="ask-review">
+        <span class="section-tag exclusive">متد انحصاری بله</span>
+        <h2 class="section-title">رضایت‌سنجی رسمی بله (askReview)</h2>
+        <p class="section-lead">
+          متد <code>askReview</code> یکی از قابلیت‌های بومی بازوهای پیام‌رسان بله است که به شما امکان می‌دهد فرم ستاره‌دهی و ثبت نظر را مستقیماً درون اپلیکیشن بله به کاربر نمایش دهید.
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">ارسال فرم رضایت‌سنجی</span>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+          <div class="code-body">
+            <pre><code class="language-python"># بلافاصله پس از تکمیل خدمت مفید به کاربر (مثلاً تحویل سفارش یا پایان پشتیبانی)
+# delay_seconds: تاخیر در ثانیه قبل از ظاهر شدن پنجره نظرخواهی (مثلاً ۳۰ ثانیه بعد)
+await client.ask_review(user_id=123456789, delay_seconds=15)</code></pre>
+          </div>
+        </div>
+
+        <p>
+          این کار باعث افزایش رتبه و امتیاز بازوی شما در دایرکتوری رسمی بازوهای بله (Bot Store) می‌گردد.
+        </p>
+      </section>
+
+      <!-- 10. MiniApps -->
+      <section class="doc-section" id="miniapp">
+        <span class="section-tag">فصل دهم</span>
+        <h2 class="section-title">اعتبارسنجی مینی‌اپ‌ها (MiniApps Server Validation)</h2>
+        <p class="section-lead">
+          وقتی مینی‌اپ تحت وب شما در بله باز می‌شود، پارامتر <code>initData</code> را برای بک‌اند می‌فرستد. برای اطمینان از اصالت کاربر و جلوگیری از جعل داده‌ها، از تابع <code>validate_init_data</code> استفاده کنید.
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">اعتبارسنجی HMAC-SHA256 در سمت سرور</span>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+          <div class="code-body">
+            <pre><code class="language-python">from baleRobot import validate_init_data, InvalidInitData
+
+raw_init_data = "query_id=...&user=%7B%22id%22%3A12345%2C...%7D&auth_date=1690000000&hash=..."
+
+try:
+    # بررسی امضا با توکن بازو و تاریخ انقضا (حداکثر ۱ روز: 86400 ثانیه)
+    validated = validate_init_data(raw_init_data, token="YOUR_BOT_TOKEN", max_age=86400)
+    
+    print(f"کاربر احراز هویت شد: {validated.user.id} ({validated.user.first_name})")
+    print(f"پارامتر ورودی: {validated.start_param}")
+except InvalidInitData as e:
+    print(f"خطای امنیتی: داده‌های دستکاری شده یا منقضی شده هستند: {e}")</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. Business Mode -->
+      <section class="doc-section" id="business">
+        <span class="section-tag exclusive">سهمیه مستقل بله</span>
+        <h2 class="section-title">API کسب‌وکاری برای ارسال انبوه پیام</h2>
+        <p class="section-lead">
+          اگر قصد دارید به هزاران کاربر بازوی خود خبرنامه، فاکتور دوره‌ای یا نوتیفیکیشن بفرستید، می‌توانید با قرار دادن <code>business=True</code> از سهمیه مستقل و ظرفیت اختصاصی API کسب‌وکاری بله استفاده کنید.
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">فعال‌سازی حالت کسب‌وکاری</span>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+          <div class="code-body">
+            <pre><code class="language-python">from baleRobot import AsyncBaleClient
+
+# فعال‌سازی کانکشن با سهمیه بیزینس
+business_client = AsyncBaleClient("YOUR_BOT_TOKEN", business=True)
+
+# ارسال پیام انبوه به کاربران بدون محدودیت نرخ پیش‌فرض
+for user_id in customers_list:
+    await business_client.send_message(user_id, "تخفیف ویژه آخر هفته برای شما فعال شد 🎉")</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. Chats & Moderation -->
+      <section class="doc-section" id="chats">
+        <span class="section-tag">فصل دوازدهم</span>
+        <h2 class="section-title">مدیریت گروه، کانال و اعضا</h2>
+        <p class="section-lead">
+          کتابخانه دارای متدهای کامل برای مدیریت کانال‌ها و سوپرگروه‌های بله است: از اخراج و بن کاربران، تا تغییر تصویر و عنوان گفتگو و سنجاق کردن پیام‌ها.
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">مدیریت اعضا و گفتگو</span>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+          <div class="code-body">
+            <pre><code class="language-python"># دریافت مشخصات عضو در گروه
+member = await client.get_chat_member(chat_id, user_id)
+if member.status == "administrator":
+    print("این کاربر ادمین است و دسترسی حذف دارد:", member.can_delete_messages)
+
+# مسدود و اخراج کردن کاربر خاطی
+await client.ban_chat_member(chat_id, user_id)
+
+# رفع مسدودیت
+await client.unban_chat_member(chat_id, user_id, only_if_banned=True)
+
+# سنجاق کردن پیام
+await client.pin_chat_message(chat_id, message_id)
+
+# ساخت لینک دعوت اختصاصی جدید برای کانال
+link_obj = await client.create_chat_invite_link(chat_id)
+print("لینک دعوت:", link_obj.invite_link)</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. Smart Error Handling -->
+      <section class="doc-section" id="errors">
+        <span class="section-tag">فصل سیزدهم</span>
+        <h2 class="section-title">مدیریت خطاهای هوشمند و تلاش مجدد خودکار</h2>
+        <p class="section-lead">
+          سیستم مدیریت خطای <code>baleRobot</code> دارای سلسله‌مراتب کلاس‌های استاندارد پایتونی است. به طور پیش‌فرض، تلاش مجدد هوشمند (Exponential Backoff) برای خطاهای موقت شبکه و محدودیت نرخ (429) فعال است.
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">
+            <span class="code-title">مدیریت استثنائات</span>
+            <button class="copy-code-btn">کپی</button>
+          </div>
+          <div class="code-body">
+            <pre><code class="language-python">import baleRobot
+
+try:
+    await client.send_message(chat_id, "متن تستی")
+except baleRobot.TooManyRequests as e:
+    # کد ۴۲۹: محدودیت تعداد ارسال در ثانیه
+    print(f"سرور شلوغ است؛ چند ثانیه صبر کنید: {e.retry_after}")
+except baleRobot.Forbidden as e:
+    # کد ۴۰۳: کاربر بازو را بلاک کرده یا بازو دسترسی ادمین ندارد
+    print(f"دسترسی مسدود است: {e.description}")
+except baleRobot.APIError as e:
+    # خطای عمومی از سمت سرور بازوی بله
+    print(f"خطای API: کد {e.error_code} - {e.description}")
+except baleRobot.NetworkError:
+    # مشکل اتصال به اینترنت یا سرورهای بله
+    print("خطای برقراری ارتباط شبکه")</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14. Interactive API Reference -->
+      <section class="doc-section" id="api-reference">
+        <span class="section-tag">فصل چهاردهم</span>
+        <h2 class="section-title">مرجع تعاملی ۵۶ متد کلاینت بله</h2>
+        <p class="section-lead">
+          در این بخش می‌توانید در میان تمام ۵۶ متد رسمی پیاده‌سازی شده در <code>baleRobot</code> به صورت آنی فیلتر و جستجو کنید.
+        </p>
+
+        <!-- API Explorer Filter Header -->
+        <div class="api-explorer-header">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div class="api-filter-chips">
+              <button class="filter-chip active" data-cat="all">همه متدها</button>
+              <button class="filter-chip" data-cat="exclusive">⭐ اختصاصی بله</button>
+              <button class="filter-chip" data-cat="messages">💬 پیام‌ها</button>
+              <button class="filter-chip" data-cat="media">🖼️ رسانه‌ها</button>
+              <button class="filter-chip" data-cat="chat">👥 گفتگو و اعضا</button>
+              <button class="filter-chip" data-cat="payments">💳 پرداخت و کیف‌پول</button>
+              <button class="filter-chip" data-cat="updates">🔄 وب‌هوک و آپدیت</button>
+            </div>
+            <div class="api-count-indicator" id="apiCountIndicator">نمایش ۵۶ متد</div>
+          </div>
+
+          <input type="text" class="api-search-input" id="apiSearchInput" placeholder="جستجوی متد، پارامتر یا عملکرد... (مثلاً: inquire, sendPhoto, askReview, webhook)">
+        </div>
+
+        <!-- Table of Methods -->
+        <div class="methods-table-wrap">
+          <table class="methods-table">
+            <thead>
+              <tr>
+                <th style="width: 25%;">متد در پایتون</th>
+                <th style="width: 20%;">متد معادل در Bale API</th>
+                <th style="width: 15%;">نوع</th>
+                <th style="width: 40%;">توضیحات و امضای فراخوانی</th>
+              </tr>
+            </thead>
+            <tbody id="methodsTableBody">
+              <!-- Dynamically populated by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Global Search Modal (Ctrl+K) -->
+  <div class="search-modal-backdrop" id="searchModal">
+    <div class="search-modal-window">
+      <div class="modal-search-input-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" class="modal-search-input" id="modalSearchInput" placeholder="جستجو در متدها، فصول راهنما و کلیدواژه‌ها...">
+      </div>
+      <div class="modal-search-results" id="modalSearchResults">
+        <!-- Rendered by app.js -->
+      </div>
+      <div class="modal-footer">
+        <span>برای انتخاب روی گزینه کلیک کنید یا اینتر بزنید</span>
+        <span>Esc جهت خروج</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Toast Notification -->
+  <div class="toast" id="toast">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span class="toast-text">کپی شد!</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="assets/logo.svg" alt="لوگو" width="36" height="36" style="border-radius: 8px;">
+          <div>
+            <div style="font-weight: 800; color: #fff; font-size: 1.1rem;">baleRobot</div>
+            <div style="font-size: 0.8rem; color: var(--text-dim);">کتابخانه متن‌باز پایتون برای پیام‌رسان بله</div>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a href="#hero">صفحه اصلی</a>
+          <a href="#quickstart">شروع سریع</a>
+          <a href="#payments">پرداخت کیف‌پول</a>
+          <a href="#api-reference">مرجع متدها</a>
+          <a href="https://github.com/mrhamidrezam/baleRobot" target="_blank" rel="noopener noreferrer">گیت‌هاب</a>
+          <a href="https://pypi.org/project/baleRobot/" target="_blank" rel="noopener noreferrer">پای‌پای (PyPI)</a>
+          <a href="https://docs.bale.ai/" target="_blank" rel="noopener noreferrer">مستندات رسمی بازو (docs.bale.ai)</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          توسعه داده شده با افتخار برای اکوسیستم برنامه‌نویسان پیام‌رسان بله و جامعه متن‌باز ایران.
+        </div>
+        <div>
+          تحت مجوز <a href="https://github.com/mrhamidrezam/baleRobot/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="color: var(--bale-cyan);">MIT License</a> © حمیدرضا (mrhamidrezam)
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

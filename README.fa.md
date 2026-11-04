@@ -7,11 +7,14 @@
 # baleRobot
 
 [![PyPI version](https://img.shields.io/pypi/v/baleRobot.svg)](https://pypi.org/project/baleRobot/)
+[![Docs](https://img.shields.io/badge/docs-GitHub_Pages-00c266.svg)](https://mrhamidrezam.github.io/baleRobot/)
 [![Python versions](https://img.shields.io/pypi/pyversions/baleRobot.svg)](https://pypi.org/project/baleRobot/)
 [![CI](https://github.com/mrhamidrezam/baleRobot/actions/workflows/ci.yml/badge.svg)](https://github.com/mrhamidrezam/baleRobot/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/mrhamidrezam/baleRobot/blob/main/LICENSE)
 
 کتابخانه‌ی کامل، سریع و تایپ‌شده‌ی پایتون برای **API بازو** (ربات‌ساز پیام‌رسان بله).
+
+> 🌐 **مستندات تعاملی و راهنمای کامل:** [mrhamidrezam.github.io/baleRobot](https://mrhamidrezam.github.io/baleRobot/)
 
 این کتابخانه بر پایه‌ی [مستندات رسمی بازو](https://docs.bale.ai/) نوشته شده و **همه‌ی متدها و انواع داده‌ی مستندشده** را پوشش می‌دهد — از ارسال پیام و رسانه تا مدیریت گروه، استیکر، پرداخت کیف‌پول بله، وب‌هوک و دریافت آپدیت‌ها؛ به‌علاوه‌ی متدهای **اختصاصی بله** که در کتابخانه‌های تلگرام وجود ندارند (`askReview` و `inquireTransaction`).
 
