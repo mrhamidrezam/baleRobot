@@ -60,7 +60,7 @@
         <div class="brand-text">
           <div class="brand-title">
             baleRobot
-            <span class="brand-version">v0.2.0</span>
+            <span class="brand-version">v0.3.0</span>
           </div>
           <span class="brand-desc">کتابخانه پایتون برای بازوی بله</span>
         </div>
@@ -314,6 +314,7 @@
         </a>
 
         <div class="sidebar-heading">مرجع کامل</div>
+        <a href="#framework" class="sidebar-link"><span>راهنمای نسخه ۰٫۳</span></a>
         <a href="#routing" class="sidebar-link"><span>راهنمای نسخه ۰٫۲</span></a>
         <a href="#api-reference" class="sidebar-link">
           <span>۱۴. مرجع تعاملی ۷۲ متد</span>
@@ -945,6 +946,126 @@ except baleRobot.NetworkError:
       </section>
 
       <!-- 14. Interactive API Reference -->
+      <section class="doc-section" id="framework">
+        <h2 class="section-title">از اولین پیام تا فرم چندمرحله‌ای</h2>
+        <h3>نصب و اجرا</h3>
+        <p class="section-lead">پایتون ۳٫۱۰ یا جدیدتر لازم است. نصب با <code>python -m pip install baleRobot</code> و ارتقا با <code>python -m pip install -U baleRobot</code> انجام می‌شود. توکن را در متغیر محیطی <code>BALE_TOKEN</code> بگذارید و <code>python hello.py</code> را اجرا کنید.</p>
+        <div class="code-container">
+          <div class="code-header"><span class="code-title">hello.py</span><button class="copy-code-btn">کپی</button></div>
+          <div class="code-body"><pre><code class="language-python">import os
+
+from baleRobot import Bot, Context, filters
+
+bot = Bot(os.environ[&quot;BALE_TOKEN&quot;])
+
+
+@bot.on_command(&quot;start&quot;, &quot;help&quot;)
+async def start(ctx: Context) -&gt; None:
+    await ctx.reply(&quot;سلام! یک پیام متنی بفرست.&quot;)
+
+
+@bot.on_message(filters.private &amp; filters.text())
+async def echo(ctx: Context) -&gt; None:
+    await ctx.answer(ctx.message.text or &quot;&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    bot.run()</code></pre></div>
+        </div>
+        <h3>میان‌برهای پیام</h3>
+        <p class="section-lead">در Bot ورودی تابع یک Context است. در Router برای ساخت آن از <code>ctx = bot.bind(update)</code> استفاده کنید. <code>ctx.reply</code> پیام را نقل‌قول می‌کند و <code>ctx.answer</code> پاسخ را در همان موضوع می‌فرستد. برای کلیک روی دکمه <code>await ctx.answer_callback()</code> را اجرا کنید. برای ویرایش، کپی و دانلود، متدهای <code>edit</code>، <code>copy</code> و <code>download</code> در دسترس‌اند.</p>
+        <h3>وضعیت مکالمه و پردازش همزمان</h3>
+        <p class="section-lead">پیش‌فرض MemoryStorage است. SQLiteStorage بعد از راه‌اندازی مجدد هم وضعیت را نگه می‌دارد. برای Redis، <code>python -m pip install "baleRobot[redis]"</code> را اجرا کنید و یک کلاینت همگام Redis به RedisStorage بدهید. برای هر بازو namespace یکتا بگذارید. مقدار concurrency تعداد گفتگوهای موازی در هر دسته را مشخص می‌کند. ترتیب هر گفتگو حفظ می‌شود.</p>
+        <div class="code-container">
+          <div class="code-header"><span class="code-title">dialogue.py</span><button class="copy-code-btn">کپی</button></div>
+          <div class="code-body"><pre><code class="language-python">import asyncio
+import os
+
+from baleRobot import (
+    AsyncBaleClient,
+    RateLimiter,
+    Router,
+    SQLiteStorage,
+    Update,
+    filters,
+    run_polling,
+)
+
+
+async def main() -&gt; None:
+    async with AsyncBaleClient(os.environ[&quot;BALE_TOKEN&quot;], limiter=RateLimiter(8)) as bot:
+        me = await bot.get_me()
+        router = Router(
+            username=me.username, storage=SQLiteStorage(&quot;dialogue.sqlite3&quot;), namespace=str(me.id)
+        )
+
+        @router.message(filters.private, filters.command(&quot;cancel&quot;, username=me.username))
+        async def cancel(update: Update) -&gt; None:
+            await router.state_for(update).aclear()
+            await bot.bind(update).reply(&quot;فرم لغو شد.&quot;)
+
+        @router.message(filters.private, filters.command(&quot;start&quot;, username=me.username))
+        async def begin(update: Update) -&gt; None:
+            await router.state_for(update).aset_state(&quot;name&quot;)
+            await bot.bind(update).reply(&quot;اسمت چیه؟ برای لغو /cancel رو بفرست.&quot;)
+
+        @router.at_state(&quot;name&quot;, filters.private, filters.text())
+        async def finish(update: Update) -&gt; None:
+            ctx = bot.bind(update)
+            name = (ctx.message.text or &quot;&quot;).strip()
+            if not 1 &lt;= len(name) &lt;= 64:
+                await ctx.reply(&quot;اسم باید بین ۱ و ۶۴ حرف باشه.&quot;)
+                return
+            await ctx.reply(f&quot;خوش اومدی {name}!&quot;)
+            await router.state_for(update).aclear()
+
+        await run_polling(bot, router, concurrency=4)
+
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())</code></pre></div>
+        </div>
+        <h3>فیلتر، میان‌افزار و رویدادها</h3>
+        <p class="section-lead">فیلترهای همگام را با <code>&amp;</code>، <code>|</code> و <code>~</code> ترکیب کنید. شرط‌های ناهمگام را جدا به <code>router.on</code> بدهید. برای ترکیب بخش‌ها از <code>router.include_router(child)</code> استفاده کنید. رویدادهای شروع، اتصال، قطع ارتباط، خطا و پایان به ترتیب با on_startup، on_connect، on_disconnect، on_error و on_shutdown در دسترس‌اند.</p>
+        <div class="code-container">
+          <div class="code-header"><span class="code-title">middleware.py</span><button class="copy-code-btn">کپی</button></div>
+          <div class="code-body"><pre><code class="language-python">@router.middleware
+async def ignore_bots(update, next_handler):
+    user = update.effective_user
+    if user and user.is_bot:
+        return
+    await next_handler(update)</code></pre></div>
+        </div>
+        <h3>دکمه‌ها و لینک‌ها</h3>
+        <p class="section-lead">خروجی دکمه را در <code>reply_markup</code> بگذارید. برای خواندن داده از <code>item.unpack(data)</code> استفاده کنید و دسترسی کاربر به آیتم را جدا بررسی کنید. <a href="https://docs.bale.ai/links">مرجع پیوندهای بله</a></p>
+        <div class="code-container">
+          <div class="code-header"><span class="code-title">keyboard.py</span><button class="copy-code-btn">کپی</button></div>
+          <div class="code-body"><pre><code class="language-python">from baleRobot import CallbackData, InlineKeyboardBuilder, links
+
+item = CallbackData(&quot;product&quot;, &quot;id&quot;)
+keyboard = (
+    InlineKeyboardBuilder()
+    .button(&quot;نمایش&quot;, callback_data=item.pack(id=42), style=&quot;primary&quot;)
+    .button(&quot;اشتراک&quot;, url=links.share_link(links.start_link(&quot;example_bot&quot;, &quot;42&quot;)))
+    .adjust(2)
+    .build()
+)</code></pre></div>
+        </div>
+        <h3>وب‌هوک و فایل‌ها</h3>
+        <p class="section-lead">برای سرویس ASGI از <code>WebhookApp(router, path=private_path)</code> استفاده کنید. مسیر تصادفی و محرمانه را در لاگ ثبت نکنید. آدرس کامل HTTPS را به set_webhook بدهید. فیلدهای ناشناختهٔ سطح اول در <code>update.unknown</code> می‌مانند. برای خواندن تدریجی فایل از <code>stream_file</code> و برای متن سادهٔ طولانی از <code>send_long_message</code> استفاده کنید.</p>
+        <h3>سفیر نسخهٔ ۳</h3>
+        <p class="section-lead"><a href="https://docs.bale.ai/safir">سفیر</a> کلید سازمانی جداگانه می‌خواهد. شناسهٔ درخواست را قبل از ارسال ذخیره کنید. برای پیام قالب‌دار، template_id و text_fields، برای رمز عددی otp و برای فایل، شناسهٔ خروجی upload_file را به send بدهید. تکرار درخواست خودکار نیست.</p>
+        <div class="code-container">
+          <div class="code-header"><span class="code-title">safir.py</span><button class="copy-code-btn">کپی</button></div>
+          <div class="code-body"><pre><code class="language-python">from baleRobot import AsyncSafirClient
+
+async def send_notice(key, bot_id, phone, request_id):
+    async with AsyncSafirClient(key, bot_id) as client:
+        return await client.send(phone, text=&quot;سفارش ثبت شد&quot;, request_id=request_id)</code></pre></div>
+        </div>
+        <h3>متدهای آزمایشی</h3>
+        <p class="section-lead">پشتیبانی سرور از get_sticker_set، restrict_chat_member و invite_user در مرجع فعلی تضمین نشده است. این متدها و فراخوانی سفارشی call در شمارش ۷۲ متد رسمی نیامده‌اند.</p>
+      </section>
       <section class="doc-section" id="routing">
         <h2 class="section-title">فرمان‌ها و پاسخ در همان موضوع</h2>
         <p class="section-lead">توکن را در متغیر محیطی <code>BALE_TOKEN</code> بگذارید. اولین مسیر منطبق اجرا می‌شود. مسیرهای عمومی را بعد از فرمان‌ها ثبت کنید. برای وب‌هوک از <code>await router(parse_update(data))</code> و برای اجرای همگام از <code>run_polling_sync(bot, router.dispatch_sync)</code> استفاده کنید.</p>

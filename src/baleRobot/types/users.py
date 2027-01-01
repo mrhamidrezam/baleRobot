@@ -32,6 +32,10 @@ class User(BaleObject):
     allows_users_to_create_topics: bool | None = None
     can_join_groups: bool | None = None
 
+    @property
+    def full_name(self) -> str:
+        return " ".join(x for x in (self.first_name, self.last_name) if x)
+
 
 @dataclass
 class Chat(BaleObject):

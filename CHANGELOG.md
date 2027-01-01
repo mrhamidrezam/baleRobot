@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
+- Added Bot and Context, composable filters, nested routers, middleware and lifecycle hooks.
+- Added memory, SQLite and optional Redis storage scoped by bot, chat, topic and sender.
+- Added ordered concurrent polling, ASGI webhooks and access to unknown update fields.
+- Added keyboard and album builders, callbacks, links, chat actions, rate limiting and streaming.
+- Added Safir v3 clients for files, text, secure messages, numeric OTPs and templates.
+- Added experimental extension calls separately from the documented API.
+- Removed request URLs and raw response fragments from transport error messages.
+- Existing 0.2 handlers continue to accept Update. Concurrency defaults to one.
+
 ## [0.2.0]
 
 - Added 23 sync and async methods for private topics, profile settings, commands, stickers and wallets.
@@ -51,7 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Markdown formatting helpers matching Bale rules (`bold`, `italic`, `link`, `inline_note`).
 - GitHub Actions workflow `publish.yml` publishing releases to PyPI via Trusted Publishing (OIDC).
 
-[Unreleased]: https://github.com/mrhamidrezam/baleRobot/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/mrhamidrezam/baleRobot/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.2.0
 [0.1.1]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.1.1
 [0.1.0]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.1.0

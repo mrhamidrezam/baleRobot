@@ -69,6 +69,8 @@ class Update(BaleObject):
         if not isinstance(data, Mapping):
             raise TypeError(f"Update.from_dict انتظار دیکشنری دارد، {type(data)!r} رسید")
         update = super().from_dict(data)
+        extras = {k: v for k, v in data.items() if k not in UPDATE_KINDS and k != "update_id"}
+        update.__dict__["_unknown"] = extras
         for kind in UPDATE_KINDS:
             if getattr(update, kind, None) is not None:
                 for other in UPDATE_KINDS:
@@ -76,6 +78,13 @@ class Update(BaleObject):
                         setattr(update, other, None)
                 break
         return update
+
+    @property
+    def unknown(self) -> dict[str, Any]:
+        return getattr(self, "_unknown", {}).copy()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {**self.unknown, **super().to_dict()}
 
     @property
     def kind(self) -> str | None:

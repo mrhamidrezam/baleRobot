@@ -56,6 +56,9 @@ class InputFile:
     #: نشانه‌ای برای سریالایزر کتابخانه (بدون وابستگی ماژولی)
     _bale_upload = True
 
+    content: bytes
+    filename: str
+    content_type: str | None
     __slots__ = ("content", "content_type", "filename")
 
     def __init__(
@@ -77,7 +80,7 @@ class InputFile:
             name = os.path.basename(file)
             with open(file, "rb") as handle:
                 content = handle.read()
-        elif os.PathLike and isinstance(file, os.PathLike):
+        elif isinstance(file, os.PathLike):
             path = os.fspath(file)
             name = os.path.basename(path)
             with open(path, "rb") as handle:
