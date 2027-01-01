@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>مستندات جامع baleRobot — کتابخانه رسمی پایتون برای پیام‌رسان بله</title>
+  <title>راهنمای baleRobot | ساخت بازوی بله با پایتون</title>
   
   <!-- SEO & Social Meta -->
-  <meta name="description" content="کتابخانه کامل، مدرن، پرسرعت و تایپ‌شده‌ی پایتون برای API بازوی پیام‌رسان بله با پشتیبانی از Sync و Async، پرداخت کیف‌پول، اعتبارسنجی مینی‌اپ‌ها و متدهای اختصاصی askReview و inquireTransaction.">
+  <meta name="description" content="نصب baleRobot، ساخت اولین بازوی بله با پایتون و مرجع ۷۲ متد همراه با نمونه‌کدهای همگام و ناهمگام.">
   <meta name="keywords" content="bale, bale bot, bale robot, پایتون, ربات بله, بازو, مستندات بله, bale api, bale python sdk, fastapi, webhook">
   <meta name="author" content="Hamidreza (mrhamidrezam)">
-  <meta property="og:title" content="baleRobot — کتابخانه مدرن پایتون برای API بازوی بله">
+  <meta property="og:title" content="baleRobot — راهنمای ساخت بازوی بله با پایتون">
   <meta property="og:description" content="مستندات تعاملی و جامع baleRobot با پشتیبانی همگام و ناهمگام، پرداخت کیف‌پول ریالی، مینی‌اپ‌ها و ارسال رسانه‌ها.">
   <meta property="og:image" content="https://mrhamidrezam.github.io/baleRobot/assets/banner.svg">
   <meta property="og:url" content="https://mrhamidrezam.github.io/baleRobot/">
@@ -18,7 +18,7 @@
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 
-  <!-- Stylesheet -->
+  <link rel="preload" href="assets/fonts/estedad.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 
   <!-- Prism.js Syntax Highlighting -->
@@ -35,7 +35,7 @@
     .token.keyword { color: #f472b6 !important; font-weight: 600; }
     .token.string { color: #4cebb4 !important; }
     .token.function { color: #60a5fa !important; }
-    .token.comment { color: #64748b !important; font-style: italic; }
+    .token.comment { color: #98aba4 !important; font-style: italic; }
     .token.number { color: #fbbf24 !important; }
     .token.boolean { color: #f59e0b !important; }
     .token.operator { color: #94a3b8 !important; }
@@ -126,26 +126,15 @@
 
   <!-- Hero Section with Interactive Bale Phone Simulator -->
   <section class="hero" id="hero">
-    <div class="hero-glow-1"></div>
-    <div class="hero-glow-2"></div>
-
     <div class="hero-layout">
       
       <!-- Text & Install Column -->
       <div class="hero-text-col">
-        <div class="hero-pill">
-          <span class="hero-pill-dot"></span>
-          <span>پوشش ۷۲ متد مستند بازو (docs.bale.ai)</span>
-        </div>
-
-        <h1 class="hero-title">
-          کتابخانه مدرن و کامل
-          <br>
-          <span class="hero-gradient-text">پایتون برای پیام‌رسان بله</span>
-        </h1>
-
+        <div class="hero-eyebrow">راهنمای <bdi>baleRobot</bdi> / پایتون ۳٫۱۰ و بالاتر</div>
+        <h1 class="hero-title">ساخت بازوی بله با پایتون</h1>
         <p class="hero-subtitle">
-          توسعه داده شده بر پایه‌ی معماری مدرن <code>httpx</code> با پشتیبانی کامل از متدهای دوگانه <strong>Sync و Async</strong>، پرداخت مستقیم با کیف‌پول ریالی بله، اعتبارسنجی مینی‌اپ‌ها و متدهای انحصاری <code>askReview</code> و <code>inquireTransaction</code>.
+          به پیام کاربر پاسخ بدهید، دکمه بسازید و فاکتور بفرستید.
+          نمونهٔ فروشگاه را همین‌جا امتحان کنید.
         </p>
 
         <!-- Terminal Install Box -->
@@ -154,7 +143,7 @@
             <span class="cmd-prompt">$</span>
             <span>pip install baleRobot</span>
           </div>
-          <button class="copy-install-btn" id="copyInstallBtn" title="کپی دستور نصب">
+          <button class="copy-install-btn" id="copyInstallBtn" title="کپی دستور نصب" aria-label="کپی دستور نصب">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -165,13 +154,13 @@
 
         <!-- Action Buttons -->
         <div class="hero-cta-group">
-          <a href="#quickstart" class="btn-primary">
+          <a href="#framework" class="btn-primary">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-            شروع سریع در ۵ دقیقه
+            ساخت اولین بازو
           </a>
           <a href="#api-reference" class="btn-secondary">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            مرجع تعاملی ۷۲ متد بله
+            مرجع ۷۲ متد
           </a>
         </div>
       </div>
@@ -179,47 +168,37 @@
       <!-- Interactive Phone Mockup Column -->
       <div class="hero-mockup-col">
         <div class="phone-simulator-frame">
-          <div class="phone-notch">
-            <div class="notch-speaker"></div>
-            <div class="notch-camera"></div>
-          </div>
-
           <!-- Simulator Header -->
           <div class="sim-header">
             <div class="sim-bot-profile">
               <img src="assets/logo.svg" alt="آواتار بات" class="sim-bot-avatar">
               <div class="sim-bot-meta">
                 <div class="sim-bot-name">
-                  baleRobot
-                  <span class="sim-verified-badge" title="بازوی تایید شده">✓</span>
+                  فروشگاه نمونه
                 </div>
                 <div class="sim-bot-status">
                   <span class="sim-status-dot"></span>
-                  آنلاین • بازوی رسمی
+                  شبیه‌ساز بازو
                 </div>
               </div>
             </div>
-            <span class="sim-actions-badge">پیش‌نمایش زنده</span>
+            <span class="sim-actions-badge">بدون پرداخت واقعی</span>
           </div>
 
           <!-- Chat Area -->
           <div class="sim-chat-area" id="simChatArea">
             <div class="sim-msg-bubble">
               <div>
-                سلام کاربر گرامی! به بازوی فروشگاه خوش آمدید 🛍️
-                <br>
-                از خدمات 
-                <span class="sim-inline-note" title="یادداشت آنی بله">کیف‌پول بله</span>
-                استفاده نمایید.
+                سلام! کدام بخش فروشگاه را می‌خواهید ببینید؟
               </div>
               <div class="sim-msg-time">14:02</div>
             </div>
 
             <!-- Simulated Inline Keyboard Buttons -->
             <div class="sim-inline-keyboard">
-              <button class="sim-kb-btn" data-action="products">🛒 مشاهده محصولات</button>
-              <button class="sim-kb-btn" data-action="invoice">💳 صدور فاکتور کیف‌پول (۲۵۰,۰۰۰ ریال)</button>
-              <button class="sim-kb-btn" data-action="review">⭐ نظرخواهی و امتیاز (askReview)</button>
+              <button class="sim-kb-btn" data-action="products">دیدن محصولات</button>
+              <button class="sim-kb-btn" data-action="invoice">فاکتور خرید · ۲۵۰٬۰۰۰ ریال</button>
+              <button class="sim-kb-btn" data-action="review">امتیاز به فروشگاه</button>
             </div>
 
             <!-- Dynamic Modal Inside Simulator -->
@@ -314,8 +293,8 @@
         </a>
 
         <div class="sidebar-heading">مرجع کامل</div>
-        <a href="#framework" class="sidebar-link"><span>راهنمای نسخه ۰٫۳</span></a>
-        <a href="#routing" class="sidebar-link"><span>راهنمای نسخه ۰٫۲</span></a>
+        <a href="#framework" class="sidebar-link"><span>اولین بازو و فرم چندمرحله‌ای</span></a>
+        <a href="#routing" class="sidebar-link"><span>فرمان‌ها و موضوع‌ها</span></a>
         <a href="#api-reference" class="sidebar-link">
           <span>۱۴. مرجع تعاملی ۷۲ متد</span>
           <span class="sidebar-badge">۷۲ متد</span>
@@ -405,7 +384,7 @@ async def main() -> None:
         # ارسال پیام تست
         await client.send_message(
             chat_id=123456789,
-            text=f"سلام! من بازوی رسمی {me.first_name} هستم.",
+            text=f"سلام! من بازوی {me.first_name} هستم.",
             reply_markup=keyboard,
         )
 
@@ -449,7 +428,7 @@ with BaleClient("YOUR_BOT_TOKEN") as client:
         <span class="section-tag">فصل سوم</span>
         <h2 class="section-title">دریافت آپدیت‌ها با Long Polling</h2>
         <p class="section-lead">
-          روشی فوق‌العاده ساده برای دریافت لحظه‌ای پیام‌ها بدون نیاز به دامنه عمومی یا گواهی SSL:
+          با polling پیام‌ها را بدون دامنهٔ عمومی و گواهی SSL دریافت می‌کنید.
         </p>
 
         <div class="code-container">
@@ -693,7 +672,7 @@ await client.send_message(chat_id, note)</code></pre>
 
 # 1. کیبورد شیشه‌ای با دکمه وب‌اپ (مینی‌اپ)
 inline_kb = InlineKeyboardMarkup.quick([
-    [("🛒 فروشگاه", "shop"), ("📞 تماس با ما", "contact")],
+    [("فروشگاه", "shop"), ("📞 تماس با ما", "contact")],
     [{"text": "🚀 باز کردن مینی‌اپ", "web_app": {"url": "https://myapp.ir/app"}}],
 ])
 await client.send_message(chat_id, "انتخاب کنید:", reply_markup=inline_kb)
@@ -1113,14 +1092,14 @@ if __name__ == "__main__":
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
             <div class="api-filter-chips">
               <button class="filter-chip active" data-cat="all">همه متدها</button>
-              <button class="filter-chip" data-cat="exclusive">⭐ اختصاصی بله</button>
-              <button class="filter-chip" data-cat="messages">💬 پیام‌ها</button>
+              <button class="filter-chip" data-cat="exclusive">اختصاصی بله</button>
+              <button class="filter-chip" data-cat="messages">پیام‌ها</button>
               <button class="filter-chip" data-cat="bot">تنظیمات و فرمان‌ها</button>
               <button class="filter-chip" data-cat="stickers">استیکرها</button>
-              <button class="filter-chip" data-cat="media">🖼️ رسانه‌ها</button>
-              <button class="filter-chip" data-cat="chat">👥 گفتگو و اعضا</button>
-              <button class="filter-chip" data-cat="payments">💳 پرداخت و کیف‌پول</button>
-              <button class="filter-chip" data-cat="updates">🔄 وب‌هوک و آپدیت</button>
+              <button class="filter-chip" data-cat="media">رسانه‌ها</button>
+              <button class="filter-chip" data-cat="chat">گفتگو و اعضا</button>
+              <button class="filter-chip" data-cat="payments">پرداخت و کیف‌پول</button>
+              <button class="filter-chip" data-cat="updates">وب‌هوک و آپدیت</button>
             </div>
             <div class="api-count-indicator" id="apiCountIndicator">نمایش ۷۲ متد</div>
           </div>
@@ -1211,7 +1190,7 @@ if __name__ == "__main__":
 
       <div class="footer-bottom">
         <div>
-          توسعه داده شده با افتخار برای اکوسیستم برنامه‌نویسان پیام‌رسان بله و جامعه متن‌باز ایران.
+          قلم <a href="https://github.com/aminabedi68/Estedad">استعداد</a> با <a href="assets/fonts/OFL.txt">مجوز آزاد OFL</a>
         </div>
         <div>
           تحت مجوز <a href="https://github.com/mrhamidrezam/baleRobot/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="color: var(--bale-cyan);">MIT License</a> © حمیدرضا (mrhamidrezam)

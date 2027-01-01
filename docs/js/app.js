@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnElement.classList.add('copied');
         btnElement.innerHTML = `
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <span>${successMsg}</span>
+          <span>کپی شد</span>
         `;
         setTimeout(() => {
           btnElement.innerHTML = origHtml;
@@ -210,20 +210,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const action = btn.dataset.action;
 
         if (action === 'invoice') {
-          simPopupTitle.textContent = '💳 فاکتور پرداخت کیف‌پول بله';
-          simPopupDesc.innerHTML = 'اشتراک طلایی یک‌ماهه<br><strong style="color:var(--bale-green-bright); font-size:1.1rem;">۲۵۰,۰۰۰ ریال</strong>';
+          simPopupTitle.textContent = 'فاکتور پرداخت کیف‌پول بله';
+          simPopupDesc.innerHTML = 'اشتراک یک‌ماهه<br><strong style="color:var(--bale-green-bright); font-size:1.1rem;">۲۵۰٬۰۰۰ ریال</strong>';
           simStarsRow.style.display = 'none';
-          simCloseBtn.textContent = 'پرداخت با کیف‌پول بله';
+          simCloseBtn.textContent = 'بستن فاکتور';
           simPopup.classList.add('visible');
         } else if (action === 'review') {
-          simPopupTitle.textContent = '⭐ رضایت‌سنجی رسمی بله (askReview)';
-          simPopupDesc.textContent = 'به عملکرد و پاسخگویی بازوی baleRobot امتیاز دهید:';
+          simPopupTitle.textContent = 'امتیاز به فروشگاه';
+          simPopupDesc.textContent = 'این فرم فقط برای نمایش است.';
           simStarsRow.style.display = 'flex';
-          simCloseBtn.textContent = 'ثبت امتیاز در بله';
+          simCloseBtn.textContent = 'بستن پیش‌نمایش';
           simPopup.classList.add('visible');
         } else if (action === 'products') {
-          showToast('درخواست محصولات پردازش شد!');
-          appendSimMessage('🛒 سبد محصولات: کتابخانه، نمونه‌کدها، راهنمای وب‌هوک');
+
+          appendSimMessage('اشتراک یک‌ماهه، ۲۵۰٬۰۰۰ ریال');
         }
       });
     });
@@ -231,15 +231,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (simCloseBtn) {
       simCloseBtn.addEventListener('click', () => {
         simPopup.classList.remove('visible');
-        appendSimMessage('عملیات با موفقیت انجام شد ✅');
+
       });
     }
   }
 
   function appendSimMessage(text) {
     if (!simChatArea) return;
+    simChatArea.querySelector('.sim-response')?.remove();
     const msg = document.createElement('div');
-    msg.className = 'sim-msg-bubble';
+    msg.className = 'sim-msg-bubble sim-response';
     msg.style.alignSelf = 'flex-end';
     msg.style.background = '#0a2218';
     msg.style.borderColor = 'rgba(0,194,102,0.4)';
@@ -301,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </td>
             <td>
               ${item.exclusive ? 
-                '<span class="method-badge bale-exclusive">⭐ اختصاصی بله</span>' : 
+                '<span class="method-badge bale-exclusive">اختصاصی بله</span>' :
                 '<span class="method-badge standard">استاندارد</span>'}
             </td>
             <td style="font-size: 0.88rem;">
@@ -324,7 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="method-card">
             <div class="method-card-top">
               <a class="method-card-name" href="https://docs.bale.ai/#${item.bale.toLowerCase()}">${item.name}</a>
-              ${item.exclusive ? '<span class="method-badge bale-exclusive">⭐ اختصاصی بله</span>' : '<span class="method-badge standard">استاندارد</span>'}
+              ${item.exclusive ? '<span class="method-badge bale-exclusive">اختصاصی بله</span>' :'<span class="method-badge standard">استاندارد</span>'}
             </div>
             <div class="method-card-desc">${item.desc}</div>
             <div class="method-card-meta">${item.name}(${item.args}) → ${item.result}</div>
@@ -433,7 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { title: 'قواعد مارک‌داون بله و یادداشت آنی (Inline Note)', href: '#formatting', cat: 'قالب‌بندی' },
     { title: 'کیبوردهای شیشه‌ای و دکمه‌های معمولی', href: '#keyboards', cat: 'دکمه‌ها' },
     { title: 'پرداخت کیف‌پول بله (فاکتور و استعلام)', href: '#payments', cat: 'کیف‌پول' },
-    { title: 'رضایت‌سنجی رسمی بله (askReview)', href: '#ask-review', cat: 'اختصاصی بله' },
+    { title: 'امتیاز به فروشگاه', href: '#ask-review', cat: 'اختصاصی بله' },
     { title: 'مینی‌اپ‌ها و اعتبارسنجی initData سمت سرور', href: '#miniapp', cat: 'مینی‌اپ' },
     { title: 'مدیریت اعضا، گروه‌ها و کانال‌ها', href: '#chats', cat: 'مدیریت' },
     { title: 'API کسب‌وکاری برای ارسال انبوه پیام', href: '#business', cat: 'کسب‌وکار' },
@@ -456,7 +457,7 @@ document.addEventListener('DOMContentLoaded', () => {
       html += '<div style="font-size:0.75rem; color:var(--text-dim); padding:6px 10px; font-weight:700;">بخش‌های مستندات</div>';
       html += matchedSections.slice(0, 5).map(s => `
         <div class="search-result-item" data-href="${s.href}">
-          <span class="result-title">📖 ${s.title}</span>
+          <span class="result-title">${s.title}</span>
           <span class="result-category">${s.cat}</span>
         </div>
       `).join('');
@@ -467,7 +468,7 @@ document.addEventListener('DOMContentLoaded', () => {
       html += matchedMethods.slice(0, 8).map(m => `
         <div class="search-result-item" data-href="#api-reference" data-method="${m.name}">
           <div>
-            <span class="result-title" style="font-family:var(--font-mono); color:var(--bale-cyan);">⚡ ${m.name}</span>
+            <span class="result-title" style="font-family:var(--font-mono); color:var(--bale-cyan);">${m.name}</span>
             <span style="font-size:0.78rem; color:var(--text-muted); margin-right:8px;">${m.desc}</span>
           </div>
           <span class="result-category">${m.exclusive ? 'اختصاصی بله' : m.bale}</span>
