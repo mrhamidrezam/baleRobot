@@ -1,11 +1,7 @@
 """کمک‌تابع‌های قالب‌بندی متن پیام مطابق قواعد بله.
 
-طبق مستندات بازو، متن پیام‌ها به صورت Markdown قالب‌بندی می‌شوند:
-
-* **برجسته**: متن بین دو ستاره، با یک فاصله قبل از ستاره‌ی اول و بعد از ستاره‌ی دوم.
-* **ایتالیک/کج**: متن بین دو زیرخط، با یک فاصله قبل از زیرخط اول و بعد از زیرخط دوم.
-* **لینک**: ``[متن](آدرس)`` — بدون فاصله بین متن و پرانتز.
-* **نمایش آنی**: `` ```[متن]توضیحات``` `` — توضیح تکمیلی زیر متن اصلی.
+مرجع: https://docs.bale.ai/markdown-formatting
+برای قالب‌بندی از متن مطمئن استفاده کنید. مقدار ورودی به‌طور خودکار گریز داده نمی‌شود.
 
 نمونه:
 
@@ -22,19 +18,30 @@ from __future__ import annotations
 
 import re
 
-__all__ = ["bold", "escape_markdown", "inline_note", "italic", "link"]
+__all__ = [
+    "bold",
+    "code",
+    "code_block",
+    "escape_markdown",
+    "inline_note",
+    "italic",
+    "link",
+    "mention",
+    "send_link",
+    "task_item",
+]
 
 _MARKDOWN_SPECIALS = re.compile(r"([_*`\[\]])")
 
 
 def bold(text: str) -> str:
-    """برجسته‌نویسی متن (به فاصله‌های داخل ستاره‌ها دقت کنید)."""
-    return f" * {text} * "
+    """برجسته‌نویسی متن."""
+    return f"*{text}*"
 
 
 def italic(text: str) -> str:
     """کج/ایتالیک کردن متن (تأکید بر بخشی از متن)."""
-    return f" _ {text} _ "
+    return f"_{text}_"
 
 
 def link(text: str, url: str) -> str:
@@ -64,3 +71,28 @@ def escape_markdown(text: str) -> str:
         تا به صورت متن ساده نمایش داده شوند.
     """
     return _MARKDOWN_SPECIALS.sub(r"\\\1", text)
+
+
+def code(text: str) -> str:
+    """Inline code, supported by Bale Web."""
+    return f"`{text}`"
+
+
+def code_block(text: str) -> str:
+    """Multiline code block."""
+    return f"```\n{text}\n```"
+
+
+def mention(text: str, user_id: int) -> str:
+    """Mention a user by numeric ID."""
+    return link(text, f"uid:{user_id}")
+
+
+def send_link(text: str, value: str) -> str:
+    """Send a message to the bot when the user taps this link."""
+    return link(text, f"send:{value}")
+
+
+def task_item(text: str, *, done: bool = False) -> str:
+    """One checkbox line. Interactive editing depends on client permissions."""
+    return f"- [{'x' if done else ' '}] {text}"

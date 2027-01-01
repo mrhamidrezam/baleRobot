@@ -67,7 +67,18 @@ from .errors import (
     TooManyRequests,
     Unauthorized,
 )
-from .formatting import bold, escape_markdown, inline_note, italic, link
+from .formatting import (
+    bold,
+    code,
+    code_block,
+    escape_markdown,
+    inline_note,
+    italic,
+    link,
+    mention,
+    send_link,
+    task_item,
+)
 from .limiter import RateLimiter
 from .miniapp import WebAppInitData, WebAppUser, parse_init_data, validate_init_data
 from .polling import run_polling, run_polling_sync
@@ -158,6 +169,11 @@ __all__ = [  # noqa: RUF022 - گروه‌بندی با کامنت‌های فا�
     "parse_update",
     # قالب‌بندی متن
     "bold",
+    "code",
+    "code_block",
+    "mention",
+    "send_link",
+    "task_item",
     "italic",
     "link",
     "inline_note",

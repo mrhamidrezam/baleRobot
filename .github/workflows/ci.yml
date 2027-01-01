@@ -49,5 +49,11 @@ jobs:
       - name: Install package with test extras
         run: python -m pip install --upgrade pip && python -m pip install -e ".[test]"
 
+      - name: Check default installation without aiohttp
+        run: python -c "import baleRobot, sys; assert 'aiohttp' not in sys.modules"
+
+      - name: Install optional transport
+        run: python -m pip install -e ".[aiohttp]"
+
       - name: Run tests
         run: python -m pytest

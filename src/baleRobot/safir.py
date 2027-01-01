@@ -9,6 +9,7 @@ import httpx
 
 from ._portal import EventLoopThread
 from ._serializers import to_upload
+from ._transport import Backend, select_transport
 from .errors import BaleError
 
 
@@ -25,6 +26,7 @@ class AsyncSafirClient:
         access_key: str,
         bot_id: int,
         *,
+        backend: Backend = "httpx",
         transport: httpx.AsyncBaseTransport | None = None,
         timeout: float = 30,
     ) -> None:
@@ -34,7 +36,7 @@ class AsyncSafirClient:
         self._http = httpx.AsyncClient(
             base_url="https://safir.bale.ai/api/v3/",
             headers={"api-access-key": access_key},
-            transport=transport,
+            transport=select_transport(backend, transport),
             timeout=timeout,
         )
 

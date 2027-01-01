@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
+- Added optional aiohttp connection pooling for sync and async Bale and Safir clients.
+  Install with `pip install "baleRobot[aiohttp]"` and pass `backend="aiohttp"`.
+- Added chat_type and chat_instance to Mini App init data.
+- Added code, code_block, mention, send_link and task_item helpers.
+- **Formatting change** — bold and italic now return compact markup without padding.
+- Updated the Persian docs, responsive API explorer, keyboard search and library comparison.
+
+
 ## [0.3.0] - 2027-01-01
 
 - Added Bot and Context, composable filters, nested routers, middleware and lifecycle hooks.
@@ -62,7 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Markdown formatting helpers matching Bale rules (`bold`, `italic`, `link`, `inline_note`).
 - GitHub Actions workflow `publish.yml` publishing releases to PyPI via Trusted Publishing (OIDC).
 
-[Unreleased]: https://github.com/mrhamidrezam/baleRobot/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/mrhamidrezam/baleRobot/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.4.0
 [0.3.0]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.2.0
 [0.1.1]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.1.1

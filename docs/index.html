@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="css/style.css">
 
   <!-- Prism.js Syntax Highlighting -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <link rel="stylesheet" href="assets/prism/prism-tomorrow.min.css">
   <style>
     code[class*="language-"], pre[class*="language-"] {
       font-family: var(--font-mono) !important;
@@ -60,7 +60,7 @@
         <div class="brand-text">
           <div class="brand-title">
             baleRobot
-            <span class="brand-version">v0.3.0</span>
+            <span class="brand-version">v0.4.0</span>
           </div>
           <span class="brand-desc">کتابخانه پایتون برای بازوی بله</span>
         </div>
@@ -112,7 +112,7 @@
         </div>
 
         <!-- Mobile Menu Toggle Button -->
-        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="منوی سایت">
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-controls="sidebar" aria-label="منوی سایت">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -232,7 +232,7 @@
       </button>
 
       <div class="sidebar-search-box">
-        <input type="text" class="sidebar-search-input" id="sidebarSearchInput" placeholder="فیلتر سرفصل‌ها...">
+        <input type="text" class="sidebar-search-input" id="sidebarSearchInput" aria-label="جستجو در سرفصل‌ها" placeholder="فیلتر سرفصل‌ها...">
         <svg class="sidebar-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -244,6 +244,8 @@
         <a href="#installation" class="sidebar-link">
           <span>۱. نصب و پیش‌نیازها</span>
         </a>
+        <a href="#backend" class="sidebar-link"><span>انتخاب HTTPX یا aiohttp</span></a>
+        <a href="comparison.html" class="sidebar-link"><span>مقایسهٔ چهار کتابخانه ↗</span></a>
         <a href="#quickstart" class="sidebar-link">
           <span>۲. شروع سریع (Sync / Async)</span>
         </a>
@@ -334,9 +336,40 @@
           <div class="callout-icon">💡</div>
           <div class="callout-body">
             <strong>سازگاری با پایتون ۳.۱۰ تا ۳.۱۴</strong>
-            این کتابخانه بر پایه‌ی <code>httpx</code> نوشته شده و نیازمند پایتون ۳.۱۰ یا بالاتر است. هیچ وابستگی سنگین اضافی ندارد و سرعت شبکه در مقیاس بالا تضمین شده است.
+            برای نصب عادی همین یک دستور کافی است. pip وابستگی‌های لازم از جمله httpx را نصب می‌کند.
           </div>
         </div>
+      </section>
+
+      <section class="doc-section" id="backend">
+        <h2 class="section-title">انتخاب HTTPX یا aiohttp</h2>
+        <p class="section-lead">پیش‌فرض کتابخانه HTTPX است. برای استفاده از اتصال‌های aiohttp ابتدا افزونه را نصب کنید و سپس هنگام ساخت کلاینت، موتور اتصال را انتخاب کنید.</p>
+        <div class="code-container">
+          <div class="code-header"><span class="code-title">Terminal</span><button class="copy-code-btn">کپی</button></div>
+          <div class="code-body"><pre><code class="language-bash">python -m pip install -U &quot;baleRobot[aiohttp]&quot;</code></pre></div>
+        </div>
+        <p>توکن بازو را در متغیر محیطی <code>BALE_TOKEN</code> بگذارید. این مثال مشخصات بازو را می‌خواند و در پایان اتصال را می‌بندد.</p>
+        <div class="code-container">
+          <div class="code-header"><span class="code-title">aiohttp_bot.py</span><button class="copy-code-btn">کپی</button></div>
+          <div class="code-body"><pre><code class="language-python">import asyncio
+import os
+
+from baleRobot import AsyncBaleClient
+
+
+async def main() -&gt; None:
+    async with AsyncBaleClient(os.environ[&quot;BALE_TOKEN&quot;], backend=&quot;aiohttp&quot;) as client:
+        me = await client.get_me()
+        print(me.username)
+
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())
+</code></pre></div>
+        </div>
+        <p>برای اجرای همگام از <code>BaleClient(token, backend="aiohttp")</code> استفاده کنید. همین گزینه در <code>Bot</code> و کلاینت‌های سفیر هم کار می‌کند. برای استفادهٔ مجدد از اتصال‌ها، کلاینت را بیرون از حلقه بسازید.</p>
+        <p>HTTPX همچنان درخواست را می‌سازد و پاسخ را می‌خواند. با انتخاب aiohttp، گزینه‌های <code>transport</code> و <code>httpx_client</code> را ارسال نکنید. مهلت اتصال، انتظار برای اتصال آزاد و خواندن اعمال می‌شوند. مهلت مستقل نوشتن HTTPX در این حالت وجود ندارد.</p>
+        <p><a href="comparison.html">جدول مقایسهٔ baleRobot، Bauson، Balethon و Baleropy ←</a></p>
       </section>
 
       <!-- 2. Quickstart -->
@@ -378,7 +411,7 @@ async def main() -> None:
         # ساخت کیبورد شیشه‌ای با متد ساده quick
         keyboard = InlineKeyboardMarkup.quick([
             [("درباره ما", "about"), "پشتیبانی"],
-            [("وب‌سایت رسمی بله", "https://ble.ir")],
+            [{"text": "وب‌سایت بله", "url": "https://ble.ir"}],
         ])
 
         # ارسال پیام تست
@@ -403,7 +436,7 @@ with BaleClient("YOUR_BOT_TOKEN") as client:
 
     keyboard = InlineKeyboardMarkup.quick([
         [("درباره ما", "about"), "پشتیبانی"],
-        [("وب‌سایت رسمی بله", "https://ble.ir")],
+        [{"text": "وب‌سایت بله", "url": "https://ble.ir"}],
     ])
 
     client.send_message(
@@ -474,7 +507,8 @@ async def update_handler(update: Update) -> None:
         await client.send_message(msg.chat_id, f"گفتید: {msg.text}")
 
 async def main():
-    await run_polling(client, update_handler, skip_pending=True)
+    async with client:
+        await run_polling(client, update_handler)
 
 if __name__ == "__main__":
     asyncio.run(main())</code></pre>
@@ -492,7 +526,8 @@ def update_handler(update: Update) -> None:
     elif msg and msg.text:
         client.send_message(msg.chat_id, f"پیام شما: {msg.text}")
 
-run_polling_sync(client, update_handler, skip_pending=True)</code></pre>
+with client:
+    run_polling_sync(client, update_handler)</code></pre>
           </div>
         </div>
       </section>
@@ -612,7 +647,7 @@ await client.download_file(info, destination="downloads/user_file.jpg")</code></
         <span class="section-tag exclusive">ویژگی ویژه بله</span>
         <h2 class="section-title">قواعد مارک‌داون و یادداشت آنی (Inline Note)</h2>
         <p class="section-lead">
-          پیام‌رسان بله قابلیت اختصاصی <strong>یادداشت آنی</strong> دارد: متنی که با خط‌چین زیر کلمه نمایش داده شده و با ضربه روی آن پنجره توضیحی باز می‌شود!
+          در نسخهٔ ۰٫۴، <code>bold</code> و <code>italic</code> مطابق <a href="https://docs.bale.ai/markdown-formatting">راهنمای بله</a> فاصلهٔ اضافه تولید نمی‌کنند. کد داخل خط با <code>code</code> فقط در وب بله نمایش ویژه دارد. برای چند خط از <code>code_block</code> استفاده کنید.
         </p>
 
         <div class="code-container">
@@ -628,16 +663,20 @@ await client.download_file(info, destination="downloads/user_file.jpg")</code></
             <button class="copy-code-btn">کپی</button>
           </div>
           <div class="code-body">
-            <pre><code class="language-python">from baleRobot import bold, italic, code, link, inline_note
+            <pre><code class="language-python">from baleRobot import bold, code, link, inline_note, mention, send_link, task_item
 
-# مارک‌داون استاندارد
+# قالب‌بندی بله
 text = f"{bold('سلام!')} به {link('پیام‌رسان بله', 'https://ble.ir')} خوش آمدید. کد: {code('TRX-102')}"
 await client.send_message(chat_id, text)
 
 # ویژگی انحصاری بله: یادداشت آنی (Inline Note)
 # سینتکس: ```[کلمه اصلی]توضیحات پاپ‌آپ```
 note = "برای استفاده از " + inline_note("کیف‌پول بله", "کیف‌پول رسمی بله برای انتقال وجه و پرداخت") + " کلیک کنید."
-await client.send_message(chat_id, note)</code></pre>
+await client.send_message(chat_id, note)
+
+# اشاره به کاربر، فرمان قابل لمس و فهرست کارها
+items = [mention("علی", 12345), send_link("شروع", "/start"), task_item("خرید", done=True)]
+await client.send_message(chat_id, "\n".join(items))</code></pre>
           </div>
         </div>
       </section>
@@ -730,9 +769,14 @@ async def send_invoice(chat_id: int):
     )
 
 # ۲. تایید پیش از پرداخت (مهلت پاسخ حداکثر ۱۰ ثانیه)
-async def check_payment(update: Update):
-    if update.pre_checkout_query:
-        await client.answer_pre_checkout_query(update.pre_checkout_query.id, ok=True)
+async def check_payment(update: Update, order_matches):
+    query = update.pre_checkout_query
+    if query:
+        # در سرور، سفارش باز، هویت خریدار، واحد پول و مبلغ را تطبیق دهید.
+        approved = await order_matches(query)
+        await client.answer_pre_checkout_query(
+            query.id, approved, error_message=None if approved else "سفارش معتبر نیست"
+        )
 
 # ۳. متد اختصاصی بله: استعلام وضعیت تراکنش در هر زمان
 async def query_tx(tx_id: str):
@@ -785,7 +829,7 @@ await client.ask_review(user_id=123456789, delay_seconds=20)</code></pre>
         <span class="section-tag">فصل دهم</span>
         <h2 class="section-title">اعتبارسنجی مینی‌اپ‌ها (MiniApps Server Validation)</h2>
         <p class="section-lead">
-          وریفای امن امضای دیجیتال <code>initData</code> در سمت سرور با الگوریتم HMAC-SHA256:
+          برای بررسی داده‌های <a href="https://docs.bale.ai/miniapp">مینی‌اپ بله</a> روی سرور از <code>validate_init_data</code> استفاده کنید. در مینی‌اپ اصلی و پیوند مستقیم ممکن است <code>chat_type</code> و <code>chat_instance</code> هم دریافت کنید.
         </p>
 
         <div class="code-container">
@@ -805,7 +849,8 @@ await client.ask_review(user_id=123456789, delay_seconds=20)</code></pre>
 
 try:
     data = validate_init_data(raw_init_data, token="YOUR_BOT_TOKEN", max_age=86400)
-    print(f"کاربر تایید شد: {data.user.id} ({data.user.first_name})")
+    if data.user:
+        print(f"کاربر تایید شد: {data.user.id} ({data.user.first_name})")
     print(f"پارامتر ورودی: {data.start_param}")
 except InvalidInitData as e:
     print("خطا در تایید اصالت کاربر مینی‌اپ:", e)</code></pre>
@@ -1101,10 +1146,10 @@ if __name__ == "__main__":
               <button class="filter-chip" data-cat="payments">پرداخت و کیف‌پول</button>
               <button class="filter-chip" data-cat="updates">وب‌هوک و آپدیت</button>
             </div>
-            <div class="api-count-indicator" id="apiCountIndicator">نمایش ۷۲ متد</div>
+            <div class="api-count-indicator" id="apiCountIndicator" aria-live="polite">نمایش ۷۲ متد</div>
           </div>
 
-          <input type="text" class="api-search-input" id="apiSearchInput" placeholder="جستجوی متد، پارامتر یا عملکرد... (مثلاً: inquire, sendPhoto, askReview, webhook)">
+          <input type="search" dir="auto" class="api-search-input" id="apiSearchInput" aria-label="جستجوی متدها" placeholder="جستجوی متد، پارامتر یا عملکرد... (مثلاً: inquire, sendPhoto, askReview, webhook)">
         </div>
 
         <!-- Desktop Methods Table -->
@@ -1124,10 +1169,7 @@ if __name__ == "__main__":
           </table>
         </div>
 
-        <!-- Mobile Methods Card List (Only shown on small viewports) -->
-        <div class="methods-card-list" id="methodsCardList">
-          <!-- Rendered by app.js -->
-        </div>
+        <p id="noMethods" hidden>متدی پیدا نشد. دسته یا عبارت جستجو را تغییر بدهید.</p>
 
       </section>
 
@@ -1135,14 +1177,14 @@ if __name__ == "__main__":
   </div>
 
   <!-- Global Search Modal (Ctrl+K) -->
-  <div class="search-modal-backdrop" id="searchModal">
+  <div class="search-modal-backdrop" id="searchModal" inert role="dialog" aria-modal="true" aria-label="جستجوی مستندات">
     <div class="search-modal-window">
       <div class="modal-search-input-wrap">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" class="modal-search-input" id="modalSearchInput" placeholder="جستجو در متدها، فصول راهنما و کلیدواژه‌ها...">
+        <input type="text" class="modal-search-input" id="modalSearchInput" aria-label="جستجوی مستندات" placeholder="جستجو در متدها، فصول راهنما و کلیدواژه‌ها...">
       </div>
       <div class="modal-search-results" id="modalSearchResults">
         <!-- Rendered by app.js -->
@@ -1181,6 +1223,7 @@ if __name__ == "__main__":
           <a href="#hero">صفحه اصلی</a>
           <a href="#quickstart">شروع سریع</a>
           <a href="#payments">پرداخت کیف‌پول</a>
+          <a href="comparison.html">مقایسهٔ کتابخانه‌ها</a>
           <a href="#api-reference">مرجع متدها</a>
           <a href="https://github.com/mrhamidrezam/baleRobot" target="_blank" rel="noopener noreferrer">مخزن گیت‌هاب</a>
           <a href="https://pypi.org/project/baleRobot/" target="_blank" rel="noopener noreferrer">پکیج در PyPI</a>
@@ -1200,9 +1243,9 @@ if __name__ == "__main__":
   </footer>
 
   <!-- Scripts -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script data-manual src="assets/prism/prism-core.min.js"></script>
+  <script src="assets/prism/prism-python.min.js"></script>
+  <script src="assets/prism/prism-bash.min.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
