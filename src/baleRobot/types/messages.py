@@ -130,9 +130,31 @@ class Message(BaleObject):
         return self.from_user.id if self.from_user is not None else None
 
     @property
+    def file_id(self) -> str | None:
+        if self.photo:
+            return max(self.photo, key=lambda p: p.width * p.height).file_id
+        for item in (
+            self.animation,
+            self.video,
+            self.audio,
+            self.document,
+            self.voice,
+            self.sticker,
+        ):
+            if item:
+                return item.file_id
+        return None
+
+    @property
+    def referral_payload(self) -> str | None:
+        if self.command != "start" or not self.args:
+            return None
+        return self.text.strip().split(maxsplit=1)[1] if self.text else None
+
+    @property
     def is_command(self) -> bool:
         """آیا پیام با یک دستور بازو (مثل ``/start``) آغاز شده است؟"""
-        return bool(self.text) and self.text.lstrip().startswith("/")
+        return self.text is not None and self.text.lstrip().startswith("/")
 
     @property
     def command(self) -> str | None:

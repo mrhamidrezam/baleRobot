@@ -438,6 +438,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { title: 'مدیریت اعضا، گروه‌ها و کانال‌ها', href: '#chats', cat: 'مدیریت' },
     { title: 'API کسب‌وکاری برای ارسال انبوه پیام', href: '#business', cat: 'کسب‌وکار' },
     { title: 'مدیریت خطاهای هوشمند و تلاش مجدد خودکار', href: '#errors', cat: 'خطاها' },
+    { title: 'Bot، Context، فیلتر، middleware، FSM، Redis، SQLite، سفیر، Safir، WebhookApp، لینک و دکمه', href: '#framework', cat: 'نسخه ۰٫۳' },
     { title: 'Router، فرمان‌ها، موضوع‌ها و کیف پول', href: '#routing', cat: 'راهنما' },
     { title: 'مرجع کامل تمامی ۷۲ متد کلاینت', href: '#api-reference', cat: 'مرجع API' },
   ];

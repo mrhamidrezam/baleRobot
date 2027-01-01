@@ -23,10 +23,44 @@
 ## نصب
 
 ```bash
-pip install baleRobot
+python -m pip install baleRobot
 ```
 
 > نیازمند پایتون ۳.۱۰ به بالا و کتابخانه `httpx` است.
+
+## ساخت اولین بازو با نسخهٔ ۰٫۳
+
+توکن بازو را در متغیر محیطی `BALE_TOKEN` تنظیم کنید. کد زیر را در `hello.py` ذخیره کنید، با `python hello.py` اجرا کنید و برای بازو `/start` بفرستید. اگر وب‌هوک فعال است، ابتدا روش دریافت پیام را انتخاب کنید. وب‌هوک و polling را برای یک توکن هم‌زمان اجرا نکنید.
+
+```python
+import os
+
+from baleRobot import Bot, Context, filters
+
+bot = Bot(os.environ["BALE_TOKEN"])
+
+
+@bot.on_command("start", "help")
+async def start(ctx: Context) -> None:
+    await ctx.reply("سلام! یک پیام متنی بفرست.")
+
+
+@bot.on_message(filters.private & filters.text())
+async def echo(ctx: Context) -> None:
+    await ctx.answer(ctx.message.text or "")
+
+
+if __name__ == "__main__":
+    bot.run()
+```
+
+### امکانات جدید
+
+- `Bot` به هندلرها `Context` می‌دهد. `Router` همچنان `Update` می‌دهد. برای دسترسی به میان‌برها از `client.bind(update)` استفاده کنید.
+- با `filters` شرط‌ها را با `&`، `|` و `~` ترکیب کنید. اولین مسیر منطبق اجرا می‌شود. `include_router` برای جدا کردن بخش‌های پروژه است.
+- در [فرم چندمرحله‌ای](https://github.com/mrhamidrezam/baleRobot/blob/main/examples/dialogue.py) وضعیت هر فرستنده در هر موضوع و گفتگو جدا ذخیره می‌شود. برای چند بازو در یک پایگاه داده، `namespace` جدا تعیین کنید.
+- برای پاسخ طولانی از `send_long_message`، برای دانلود تدریجی از `stream_file` و برای نمایش وضعیت تایپ از `action` استفاده کنید.
+- [راهنمای ابزارها، وب‌هوک و سفیر](https://mrhamidrezam.github.io/baleRobot/#framework) · [نمونه‌های اجرایی](https://github.com/mrhamidrezam/baleRobot/tree/main/examples)
 
 ## شروع سریع
 
@@ -290,6 +324,8 @@ if __name__ == "__main__":
 ```
 
 ## فهرست کامل متدها
+
+متدهای آزمایشی `get_sticker_set`، `invite_user` و `restrict_chat_member` خارج از فهرست رسمی‌اند. پشتیبانی سرور تضمین نشده است. `call` متد سفارشی را بدون تکرار خودکار ارسال می‌کند.
 
 | دسته | متدها |
 | --- | --- |

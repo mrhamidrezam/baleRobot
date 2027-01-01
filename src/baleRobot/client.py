@@ -6,7 +6,10 @@
 
 .. code-block:: python
 
-    import asyncio
+    from contextlib import asynccontextmanager,suppress
+from collections.abc import AsyncGenerator,AsyncIterator
+import asyncio
+import re
     from baleRobot import AsyncBaleClient
 
     async def main() -> None:
@@ -31,7 +34,9 @@ from __future__ import annotations
 
 import asyncio
 import json
-from collections.abc import Mapping, Sequence
+import re
+from collections.abc import AsyncGenerator, AsyncIterator, Mapping, Sequence
+from contextlib import asynccontextmanager, suppress
 from typing import Any
 from uuid import UUID
 
@@ -39,6 +44,8 @@ import httpx
 
 from ._serializers import build_url, dump_params
 from ._version import __version__
+from .builders import split_text
+from .context import Context
 from .errors import (
     BaleError,
     NetworkError,
@@ -47,6 +54,7 @@ from .errors import (
     TooManyRequests,
     build_api_error,
 )
+from .limiter import RateLimiter
 from .types.bot import (
     BotCommand,
     BotDescription,
@@ -56,7 +64,7 @@ from .types.bot import (
     InputProfilePhotoStatic,
 )
 from .types.chat_members import ChatMember
-from .types.files import File
+from .types.files import File, StickerSet
 from .types.input import (
     FileSource,
     InputMediaPhoto,
@@ -130,17 +138,19 @@ class AsyncBaleClient:
         base_url: str | None = None,
         timeout: float | httpx.Timeout | None = 60.0,
         connect_timeout: float = 10.0,
+        limiter: RateLimiter | None = None,
         auto_retry: bool = True,
         max_retries: int = 3,
         retry_backoff: float = 1.0,
         max_retry_delay: float = 60.0,
         headers: Mapping[str, str] | None = None,
-        transport: httpx.BaseTransport | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
         httpx_client: httpx.AsyncClient | None = None,
     ) -> None:
         if not token or not isinstance(token, str):
             raise ValueError("توکن بازو (token) اجباری است و نمی‌تواند خالی باشد")
 
+        self._limiter = limiter
         self._token = token
         self._business = bool(business)
         self._base_url = (base_url or self.base_url).rstrip("/")
@@ -199,6 +209,7 @@ class AsyncBaleClient:
         self,
         method: str,
         *,
+        _retry: bool = True,
         _request_timeout: float | httpx.Timeout | None = None,
         **params: Any,
     ) -> Any:
@@ -227,6 +238,8 @@ class AsyncBaleClient:
 
         attempt = 0
         while True:
+            if self._limiter is not None:
+                await self._limiter.acquire()
             retry_after: int | None = None
             try:
                 if files is not None:
@@ -239,13 +252,14 @@ class AsyncBaleClient:
             except _ApiErrorResponse as signal:
                 error: BaleError = signal.error
                 retry_after = error.retry_after if isinstance(error, TooManyRequests) else None
-            except httpx.TimeoutException as exc:
-                error = TimedOut(f"مهلت درخواست {method} به پایان رسید: {exc}")
-            except httpx.HTTPError as exc:
-                error = NetworkError(f"خطای شبکه در درخواست {method}: {exc}")
+            except httpx.TimeoutException:
+                error = TimedOut(f"مهلت درخواست {method} به پایان رسید")
+            except httpx.HTTPError:
+                error = NetworkError(f"خطای شبکه در درخواست {method}")
 
             if (
-                method not in {"settlement", "refundTransaction", "refundStarPayment"}
+                _retry
+                and method not in {"settlement", "refundTransaction", "refundStarPayment"}
                 and self._can_retry(attempt)
                 and self._is_retryable(error)
             ):
@@ -265,8 +279,7 @@ class AsyncBaleClient:
             payload = response.json()
         except ValueError:
             raise NetworkError(
-                f"پاسخ نامعتبر از سرور بازو برای {method} "
-                f"(HTTP {response.status_code}): {response.text[:200]!r}"
+                f"پاسخ نامعتبر از سرور بازو برای {method} (HTTP {response.status_code})"
             ) from None
 
         if not isinstance(payload, dict):
@@ -276,7 +289,7 @@ class AsyncBaleClient:
             return payload.get("result")
 
         error_code = payload.get("error_code") or response.status_code
-        description = str(payload.get("description") or "")
+        description = str(payload.get("description") or "").replace(self._token, "[redacted]")
         raw_parameters = payload.get("parameters")
         parameters = (
             ResponseParameters.from_dict(raw_parameters)
@@ -323,6 +336,49 @@ class AsyncBaleClient:
         result = await self._request("getFile", file_id=file_id, **kwargs)
         return File.from_dict(result)
 
+    async def stream_file(
+        self, file: str | File, *, chunk_size: int = 65536, timeout: float = 300
+    ) -> AsyncGenerator[bytes, None]:
+        """Yield download chunks without buffering the entire media file."""
+        if chunk_size < 1:
+            raise ValueError("Expected a positive chunk size")
+        info = file if isinstance(file, File) else await self.get_file(file)
+        if not info.file_path:
+            raise NetworkError("Missing file path")
+        try:
+            async with self._http.stream(
+                "GET", self.file_url(info.file_path), timeout=timeout
+            ) as r:
+                r.raise_for_status()
+                async for chunk in r.aiter_bytes(chunk_size):
+                    yield chunk
+        except httpx.TimeoutException:
+            raise TimedOut("Download timed out") from None
+        except httpx.HTTPError:
+            raise NetworkError("Download failed") from None
+
+    @asynccontextmanager
+    async def action(
+        self, chat_id: int | str, action: str = "typing", *, interval: float = 4
+    ) -> AsyncIterator[None]:
+        """Refresh a chat action until the context exits."""
+        if interval <= 0:
+            raise ValueError("Expected a positive interval")
+
+        async def refresh() -> None:
+            while True:
+                await asyncio.sleep(interval)
+                await self.send_chat_action(chat_id, action)
+
+        await self.send_chat_action(chat_id, action)
+        task = asyncio.create_task(refresh())
+        try:
+            yield
+        finally:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+
     async def download_file(
         self,
         file: str | File,
@@ -351,10 +407,10 @@ class AsyncBaleClient:
                 url, timeout=self._http.timeout if timeout is None else timeout
             )
             response.raise_for_status()
-        except httpx.TimeoutException as exc:
-            raise TimedOut(f"مهلت دانلود فایل به پایان رسید: {exc}") from exc
-        except httpx.HTTPError as exc:
-            raise NetworkError(f"خطا در دانلود فایل: {exc}") from exc
+        except httpx.TimeoutException:
+            raise TimedOut("مهلت دانلود فایل به پایان رسید") from None
+        except httpx.HTTPError:
+            raise NetworkError("خطا در دانلود فایل") from None
 
         if destination:
             with open(destination, "wb") as handle:
@@ -365,6 +421,49 @@ class AsyncBaleClient:
     # ------------------------------------------------------------------ #
     # متدهای عمومی بازو
     # ------------------------------------------------------------------ #
+    def bind(self, event: Update | Message) -> Context:
+        return Context(self, event)
+
+    async def call(self, method: str, **params: Any) -> Any:
+        """Pass through an extension method without automatic retries."""
+        if not re.fullmatch("[a-zA-Z][a-zA-Z0-9_]*", method):
+            raise ValueError("Invalid method name")
+        return await self._request(method, _retry=False, **params)
+
+    async def get_sticker_set(self, name: str) -> StickerSet:
+        """Experimental extension. Availability depends on the server."""
+        return StickerSet.from_dict(await self.call("getStickerSet", name=name))
+
+    async def restrict_chat_member(
+        self, chat_id: int | str, user_id: int, permissions: Mapping[str, bool]
+    ) -> bool:
+        """Experimental extension, outside the documented API."""
+        return bool(
+            await self.call(
+                "restrictChatMember",
+                chat_id=chat_id,
+                user_id=user_id,
+                permissions=dict(permissions),
+            )
+        )
+
+    async def invite_user(self, chat_id: int | str, user_id: int) -> bool:
+        """Experimental extension, outside the documented API."""
+        return bool(await self.call("inviteUser", chat_id=chat_id, user_id=user_id))
+
+    async def send_long_message(
+        self, chat_id: int | str, text: str, *, limit: int = 4096, **kwargs: Any
+    ) -> list[Message]:
+        return [
+            await self.send_message(chat_id, part, **kwargs) for part in split_text(text, limit)
+        ]
+
+    async def is_admin(self, chat_id: int | str, user_id: int) -> bool:
+        return (await self.get_chat_member(chat_id, user_id)).is_admin
+
+    async def is_joined(self, chat_id: int | str, user_id: int) -> bool:
+        return (await self.get_chat_member(chat_id, user_id)).is_joined
+
     async def get_me(self, **kwargs: Any) -> User:
         """تست توکن و دریافت اطلاعات پایه‌ی بازو (متد ``getMe``)."""
         result = await self._request("getMe", **kwargs)

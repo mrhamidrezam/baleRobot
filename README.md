@@ -40,10 +40,46 @@
 ## Installation
 
 ```bash
-pip install baleRobot
+python -m pip install baleRobot
 ```
 
 Requires Python 3.10+ and [`httpx`](https://www.python-httpx.org/).
+
+## Your first bot
+
+Set the environment variable `BALE_TOKEN`, save this as `hello.py`, run `python hello.py` and send `/start` in Bale. Use one update source per token. Disable any existing webhook before polling.
+
+```python
+import os
+
+from baleRobot import Bot, Context, filters
+
+bot = Bot(os.environ["BALE_TOKEN"])
+
+
+@bot.on_command("start", "help")
+async def start(ctx: Context) -> None:
+    await ctx.reply("سلام! یک پیام متنی بفرست.")
+
+
+@bot.on_message(filters.private & filters.text())
+async def echo(ctx: Context) -> None:
+    await ctx.answer(ctx.message.text or "")
+
+
+if __name__ == "__main__":
+    bot.run()
+```
+
+### Framework tools
+
+- `Bot` handlers receive a `Context`. Existing `Router` handlers still receive an `Update`. Use `bot.bind(update)` for reply, edit, pin, download, checkout and callback helpers.
+- Combine synchronous filters with `&`, `|` and `~`. Pass additional async checks separately to `router.on`. The first match runs. Use `router.include_router(child)` for modular handlers. Middleware receives `(update, next_handler)` and can stop execution by returning early.
+- [Persistent conversation example](https://github.com/mrhamidrezam/baleRobot/blob/main/examples/dialogue.py). Choose `MemoryStorage()`, `SQLiteStorage(path)` or `RedisStorage(sync_redis_client)`. Install Redis support with `python -m pip install "baleRobot[redis]"`. Use a distinct namespace per bot. State keys include chat, topic and sender. Use `aset_state`, `aget_data` and `aclear` for async handlers. State writes merge supplied JSON fields.
+- Async polling supports `concurrency=4` across chats within each batch. The default is serial. For ASGI use `WebhookApp(router, path=private_path)` with HTTPS. Keep the path out of access logs. Unknown top-level fields are available as `update.unknown`.
+- Pass `limiter=RateLimiter(8)` to pace calls. Use `send_long_message` for plain text, `stream_file` for chunked downloads and `action` to refresh typing status.
+- Build layouts with `InlineKeyboardBuilder`, `ReplyKeyboardBuilder`, `MediaGroupBuilder` and `CallbackData`. See [Bale link formats](https://docs.bale.ai/links) for `links.start_link`, `links.mini_app_link` and `links.share_link`.
+- [Safir v3](https://docs.bale.ai/safir) requires separate business credentials. Both `SafirClient` and `AsyncSafirClient` accept an access key and sender bot ID. Use `upload_file` or `send(phone_number, text=..., request_id=...)`. Persist the request ID before sending. The SDK does not retry Safir sends.
 
 ## Quick start
 
@@ -257,6 +293,8 @@ if __name__ == "__main__":
 ```
 
 ## API reference (all covered methods)
+
+Experimental extensions `get_sticker_set`, `invite_user` and `restrict_chat_member` depend on server support and are outside the 72 documented methods. Use `call` for extensions without automatic retries.
 
 | Group | Methods |
 | --- | --- |

@@ -44,6 +44,18 @@ class ChatMember(BaleObject):
     status: str = ""
     user: User | None = None
 
+    @property
+    def is_admin(self) -> bool:
+        return self.status in ("administrator", "creator")
+
+    @property
+    def is_joined(self) -> bool:
+        return (
+            self.is_admin
+            or self.status == "member"
+            or (self.status == "restricted" and getattr(self, "is_member", False) is True)
+        )
+
     @classmethod
     def from_dict(cls: type[_T], data: Mapping[str, Any] | None) -> _T:
         """ساخت شیء مناسب بر اساس مقدار فیلد ``status``."""

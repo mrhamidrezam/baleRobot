@@ -271,7 +271,8 @@ def load_value(annotation: Any, data: Any) -> Any:
         if dataclasses.is_dataclass(annotation):
             if not isinstance(data, Mapping):
                 return data
-            return annotation.from_dict(data)
+            factory = getattr(annotation, "from_dict", None)
+            return factory(data) if factory else data
         if issubclass(annotation, enum.Enum):
             try:
                 return annotation(data)

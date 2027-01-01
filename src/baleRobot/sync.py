@@ -21,11 +21,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from typing import Any
 
 from ._portal import EventLoopThread
 from .client import DEFAULT_BASE_URL, AsyncBaleClient, InputMedia, ReplyMarkup
+from .context import Context
 from .types.bot import (
     BotCommand,
     BotDescription,
@@ -35,7 +37,7 @@ from .types.bot import (
     InputProfilePhotoStatic,
 )
 from .types.chat_members import ChatMember
-from .types.files import File
+from .types.files import File, StickerSet
 from .types.input import FileSource, InputSticker
 from .types.keyboards import InlineKeyboardMarkup
 from .types.messages import Message, MessageId
@@ -114,6 +116,39 @@ class BaleClient:
         """دریافت اطلاعات پایه‌ی یک فایل و آماده‌سازی برای دانلود (متد ``getFile``)."""
         return self._run(self._async.get_file(file_id, **kwargs))
 
+    def stream_file(
+        self, file: str | File, *, chunk_size: int = 65536, timeout: float = 300
+    ) -> Iterator[bytes]:
+        stream = self._async.stream_file(file, chunk_size=chunk_size, timeout=timeout)
+
+        async def close_stream() -> None:
+            await stream.aclose()
+
+        async def next_chunk() -> bytes:
+            return await anext(stream)
+
+        try:
+            while True:
+                try:
+                    chunk = self._run(next_chunk())
+                except StopAsyncIteration:
+                    break
+                yield chunk
+        finally:
+            if not self._closed:
+                self._run(close_stream())
+
+    @contextmanager
+    def action(
+        self, chat_id: int | str, action: str = "typing", *, interval: float = 4
+    ) -> Iterator[None]:
+        context = self._async.action(chat_id, action, interval=interval)
+        self._run(context.__aenter__())
+        try:
+            yield
+        finally:
+            self._run(context.__aexit__(None, None, None))
+
     def download_file(
         self,
         file: str | File,
@@ -130,6 +165,38 @@ class BaleClient:
     # ------------------------------------------------------------------ #
     # متدهای عمومی بازو
     # ------------------------------------------------------------------ #
+    def bind(self, event: Update | Message) -> Context:
+        return Context(self, event)
+
+    def call(self, method: str, **params: Any) -> Any:
+        """Send an extension method without automatic retries."""
+        return self._run(self._async.call(method, **params))
+
+    def get_sticker_set(self, name: str) -> StickerSet:
+        """Experimental extension. Availability depends on the server."""
+        return self._run(self._async.get_sticker_set(name))
+
+    def restrict_chat_member(
+        self, chat_id: int | str, user_id: int, permissions: Mapping[str, bool]
+    ) -> bool:
+        """Experimental extension, outside the documented API."""
+        return self._run(self._async.restrict_chat_member(chat_id, user_id, permissions))
+
+    def invite_user(self, chat_id: int | str, user_id: int) -> bool:
+        """Experimental extension, outside the documented API."""
+        return self._run(self._async.invite_user(chat_id, user_id))
+
+    def send_long_message(
+        self, chat_id: int | str, text: str, *, limit: int = 4096, **kwargs: Any
+    ) -> list[Message]:
+        return self._run(self._async.send_long_message(chat_id, text, limit=limit, **kwargs))
+
+    def is_admin(self, chat_id: int | str, user_id: int) -> bool:
+        return self._run(self._async.is_admin(chat_id, user_id))
+
+    def is_joined(self, chat_id: int | str, user_id: int) -> bool:
+        return self._run(self._async.is_joined(chat_id, user_id))
+
     def get_me(self, **kwargs: Any) -> User:
         """تست توکن و دریافت اطلاعات پایه‌ی بازو (متد ``getMe``)."""
         return self._run(self._async.get_me(**kwargs))
