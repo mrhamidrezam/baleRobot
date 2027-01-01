@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added chat_type and chat_instance to Mini App init data.
 - Added code, code_block, mention, send_link and task_item helpers.
 - **Formatting change** — bold and italic now return compact markup without padding.
-- Updated the Persian docs, responsive API explorer, keyboard search and library comparison.
+- Updated the Persian docs, responsive API explorer, and keyboard search.
 
 
 ## [0.3.0] - 2027-01-01

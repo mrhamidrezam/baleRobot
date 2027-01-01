@@ -72,7 +72,7 @@ if __name__ == "__main__":
 
 Pass `backend="aiohttp"` to Bot, BaleClient, AsyncBaleClient, SafirClient or AsyncSafirClient. HTTPX still handles request construction and response parsing. Reuse a client for connection pooling. Do not combine this option with `transport` or `httpx_client`. The aiohttp backend maps connect, pool and read timeouts. It has no separate HTTPX write timeout.
 
-[Four-library comparison](https://mrhamidrezam.github.io/baleRobot/comparison.html) · [Bale formatting rules](https://docs.bale.ai/markdown-formatting)
+[Bale formatting rules](https://docs.bale.ai/markdown-formatting)
 
 Migration from 0.3 — `bold` and `italic` no longer insert extra spaces. Add any word separators in your own string.
 

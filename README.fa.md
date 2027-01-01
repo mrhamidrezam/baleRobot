@@ -55,7 +55,7 @@ if __name__ == "__main__":
 
 پارامتر `backend="aiohttp"` برای Bot، هر دو کلاینت بازو و هر دو کلاینت سفیر است. HTTPX همچنان برای ساخت درخواست و خواندن پاسخ نصب می‌شود. از یک کلاینت برای کل برنامه استفاده کنید و این گزینه را با `transport` یا `httpx_client` ترکیب نکنید.
 
-[مقایسهٔ چهار کتابخانه](https://mrhamidrezam.github.io/baleRobot/comparison.html) · [قالب‌بندی بله](https://docs.bale.ai/markdown-formatting)
+[قالب‌بندی بله](https://docs.bale.ai/markdown-formatting)
 
 در ۰٫۴٫۰، `bold` و `italic` دیگر فاصلهٔ اضافه تولید نمی‌کنند. فاصلهٔ بین کلمات را در متن خودتان قرار دهید.
 

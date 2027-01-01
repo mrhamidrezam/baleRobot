@@ -437,7 +437,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const DOC_SECTIONS = [
-    { title: 'مقایسهٔ baleRobot، Bauson، Balethon و Baleropy', href: 'comparison.html', cat: 'مقایسه' },
     { title: 'انتخاب موتور HTTPX و aiohttp', href: '#backend', cat: 'اتصال' },
     { title: 'نصب و راه‌اندازی کتابخانه', href: '#installation', cat: 'راهنما' },
     { title: 'شروع سریع همگام و ناهمگام (Quickstart)', href: '#quickstart', cat: 'شروع' },
@@ -510,7 +509,6 @@ document.addEventListener('DOMContentLoaded', () => {
           searchQuery = method;
           selectCategory('all');
         }
-        if (href === 'comparison.html') return window.location.assign(href);
         if (href) {
           window.location.hash = href;
           document.querySelector(href)?.scrollIntoView({behavior: 'instant'});
