@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 
 #: اطلاعات نسخه به شکل ساخت‌یافته: (major, minor, patch)
 VERSION_INFO: tuple[int, int, int] = (0, 4, 0)

@@ -45,7 +45,7 @@ python -m pip install baleRobot
 
 Requires Python 3.10+ and [`httpx`](https://www.python-httpx.org/).
 
-## Optional aiohttp transport in 0.4.0
+## Optional aiohttp transport
 
 The default remains HTTPX. Install the extra and select the backend explicitly.
 

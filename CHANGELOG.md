@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2027-01-02
+
+- Refresh the package description and remove an obsolete documentation link. No runtime changes.
+
 ## [0.4.0] - 2027-01-01
 
 - Added optional aiohttp connection pooling for sync and async Bale and Safir clients.
@@ -72,7 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Markdown formatting helpers matching Bale rules (`bold`, `italic`, `link`, `inline_note`).
 - GitHub Actions workflow `publish.yml` publishing releases to PyPI via Trusted Publishing (OIDC).
 
-[Unreleased]: https://github.com/mrhamidrezam/baleRobot/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/mrhamidrezam/baleRobot/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.4.1
 [0.4.0]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.4.0
 [0.3.0]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.2.0
