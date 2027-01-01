@@ -12,7 +12,7 @@
 [![CI](https://github.com/mrhamidrezam/baleRobot/actions/workflows/ci.yml/badge.svg)](https://github.com/mrhamidrezam/baleRobot/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/mrhamidrezam/baleRobot/blob/main/LICENSE)
 
-کتابخانه‌ی کامل و تایپ‌شده‌ی پایتون برای **API بازو** (ربات‌ساز پیام‌رسان بله) — هم نسخه‌ی همزمان و هم ناهمگام، با پوشش **۱۰۰٪ مستندات رسمی**.
+کتابخانه‌ی کامل و تایپ‌شده‌ی پایتون برای **API بازو** (ربات‌ساز پیام‌رسان بله) — هم نسخه‌ی همزمان و هم ناهمگام، با پوشش **۷۲ متد مرجع بازو**.
 
 > 📄 نسخه‌ی فارسی این سند: [README.fa.md](https://github.com/mrhamidrezam/baleRobot/blob/main/README.fa.md)
 
@@ -220,10 +220,49 @@ except baleRobot.NetworkError:                  # connectivity
 Automatic retries are enabled by default (`auto_retry=True`, `max_retries=3`); disable them
 if you prefer explicit handling.
 
+## Routing and wallet operations in 0.2.0
+
+[Search 72 Bot API methods](https://mrhamidrezam.github.io/baleRobot/#api-reference) · [Bale reference](https://docs.bale.ai/)
+
+Set `BALE_TOKEN` before running the example. The first matching route handles each update. Register specific routes such as `@router.callback("help")` or `@router.event("pre_checkout_query")` before a fallback. Use `await router(parse_update(data))` in a webhook or `run_polling_sync(bot, router.dispatch_sync)` with synchronous handlers.
+
+Enable private topics with `set_my_settings(has_topics_enabled=True)`. Pass the returned `message_thread_id` from `create_forum_topic` to subsequent sends. Profile photos require a fresh upload using `Path` or `InputFile`.
+
+Refunds and settlements are never automatically retried by the SDK. Omitting the refund amount or sending zero requests a full refund. Partial refunds start at 1,000 rials. Persist a unique UUID before settlement. After an uncertain result, check `inquire_transaction` or `inquire_settlement` with the original ID. Wallet history takes paired millisecond timestamps.
+
+```python
+import asyncio
+import os
+
+from baleRobot import AsyncBaleClient, Router, Update, run_polling
+
+
+async def main() -> None:
+    async with AsyncBaleClient(os.environ["BALE_TOKEN"]) as bot:
+        router = Router(username=(await bot.get_me()).username)
+
+        @router.command("start")
+        async def start(update: Update) -> None:
+            msg = update.message
+            if msg and msg.chat:
+                await bot.send_message(
+                    msg.chat.id, "سلام!", message_thread_id=msg.message_thread_id
+                )
+
+        await run_polling(bot, router)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
 ## API reference (all covered methods)
 
 | Group | Methods |
 | --- | --- |
+| Profile & commands | `set_my_commands`, `get_my_commands`, `delete_my_commands`, `set_my_settings`, `set_my_name`, `get_my_name`, `set_my_description`, `get_my_description`, `set_my_short_description`, `get_my_short_description`, `set_my_profile_photo`, `remove_my_profile_photo` |
+| Topics | `create_forum_topic`, `edit_forum_topic`, `delete_forum_topic` |
+| Wallet | `refund_transaction`, `refund_star_payment`, `get_wallet_transactions`, `get_wallet_balance`, `settlement`, `inquire_settlement`, `set_daily_cashout` |
 | Bot info | `get_me` |
 | Messages | `send_message`, `forward_message`, `copy_message`, `edit_message_text`, `edit_message_caption`, `edit_message_reply_markup`, `delete_message` |
 | Media | `send_photo`, `send_audio`, `send_document`, `send_video`, `send_animation`, `send_voice`, `send_media_group`, `send_location`, `send_contact` |
@@ -233,7 +272,7 @@ if you prefer explicit handling.
 | Files | `get_file`, `download_file`, `file_url` |
 | Callbacks | `answer_callback_query` |
 | Bale-only | `ask_review`, `inquire_transaction` |
-| Stickers | `upload_sticker_file`, `create_new_sticker_set`, `add_sticker_to_set` |
+| Stickers | `send_sticker`, `upload_sticker_file`, `create_new_sticker_set`, `add_sticker_to_set` |
 | Payments | `send_invoice`, `create_invoice_link`, `answer_pre_checkout_query` |
 | Updates & webhook | `get_updates`, `set_webhook`, `delete_webhook`, `get_webhook_info` |
 

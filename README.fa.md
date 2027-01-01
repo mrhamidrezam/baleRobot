@@ -16,7 +16,7 @@
 
 > 🌐 **مستندات تعاملی و راهنمای کامل:** [mrhamidrezam.github.io/baleRobot](https://mrhamidrezam.github.io/baleRobot/)
 
-این کتابخانه بر پایه‌ی [مستندات رسمی بازو](https://docs.bale.ai/) نوشته شده و **همه‌ی متدها و انواع داده‌ی مستندشده** را پوشش می‌دهد — از ارسال پیام و رسانه تا مدیریت گروه، استیکر، پرداخت کیف‌پول بله، وب‌هوک و دریافت آپدیت‌ها؛ به‌علاوه‌ی متدهای **اختصاصی بله** که در کتابخانه‌های تلگرام وجود ندارند (`askReview` و `inquireTransaction`).
+این کتابخانه بر پایه‌ی [مستندات رسمی بازو](https://docs.bale.ai/) نوشته شده و **۷۲ متد مستند بازو** را پوشش می‌دهد — از ارسال پیام و رسانه تا مدیریت گروه، استیکر، پرداخت کیف‌پول بله، وب‌هوک و دریافت آپدیت‌ها؛ به‌علاوه‌ی متدهای **اختصاصی بله** که در کتابخانه‌های تلگرام وجود ندارند (`askReview` و `inquireTransaction`).
 
 </div>
 
@@ -253,10 +253,49 @@ except baleRobot.NetworkError:              # مشکل اتصال
 
 به صورت پیش‌فرض تلاش خودکار برای خطاهای موقت (429 و 5xx) فعال است؛ برای غیرفعال کردن: `BaleClient(token, auto_retry=False)`.
 
+## راهنمای ۰٫۲٫۰
+
+[مرجع جستجوپذیر ۷۲ متد](https://mrhamidrezam.github.io/baleRobot/#api-reference) · [مستندات بله](https://docs.bale.ai/)
+
+اولین مسیر منطبق اجرا می‌شود. برای دکمه از `@router.callback("help")`، برای پیام خصوصی از `@router.message(chat_type="private")` و برای پیش‌پرداخت از `@router.event("pre_checkout_query")` استفاده کنید. در وب‌هوک `await router(parse_update(data))` و در حالت همگام `run_polling_sync(bot, router.dispatch_sync)` را فراخوانی کنید. توکن را در `BALE_TOKEN` بگذارید.
+
+موضوع‌ها مخصوص گفتگوهای خصوصی‌اند. پس از فعال‌سازی با `set_my_settings(has_topics_enabled=True)`، شناسهٔ خروجی `create_forum_topic` را به صورت `message_thread_id` بفرستید. برای عکس پروفایل فقط فایل جدید با `Path` یا `InputFile` قابل ارسال است.
+
+در `refund_transaction` مبلغ صفر یا حذف مبلغ به معنی برگشت کامل است. حداقل برگشت جزئی ۱۰۰۰ ریال است. برگشت و تسویه خودکار تکرار نمی‌شوند. پس از قطع ارتباط، به ترتیب از `inquire_transaction` و `inquire_settlement` با شناسه قبلی استفاده کنید. قبل از تسویه UUID یکتا را ذخیره کنید. زمان‌های گردش حساب به میلی‌ثانیه‌اند.
+
+```python
+import asyncio
+import os
+
+from baleRobot import AsyncBaleClient, Router, Update, run_polling
+
+
+async def main() -> None:
+    async with AsyncBaleClient(os.environ["BALE_TOKEN"]) as bot:
+        router = Router(username=(await bot.get_me()).username)
+
+        @router.command("start")
+        async def start(update: Update) -> None:
+            msg = update.message
+            if msg and msg.chat:
+                await bot.send_message(
+                    msg.chat.id, "سلام!", message_thread_id=msg.message_thread_id
+                )
+
+        await run_polling(bot, router)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
 ## فهرست کامل متدها
 
 | دسته | متدها |
 | --- | --- |
+| تنظیمات و فرمان‌ها | `set_my_commands`, `get_my_commands`, `delete_my_commands`, `set_my_settings`, `set_my_name`, `get_my_name`, `set_my_description`, `get_my_description`, `set_my_short_description`, `get_my_short_description`, `set_my_profile_photo`, `remove_my_profile_photo` |
+| موضوع‌ها | `create_forum_topic`, `edit_forum_topic`, `delete_forum_topic` |
+| کیف پول | `refund_transaction`, `refund_star_payment`, `get_wallet_transactions`, `get_wallet_balance`, `settlement`, `inquire_settlement`, `set_daily_cashout` |
 | اطلاعات بازو | `get_me` |
 | پیام | `send_message`، `forward_message`، `copy_message`، `edit_message_text`، `edit_message_caption`، `edit_message_reply_markup`، `delete_message` |
 | رسانه | `send_photo`، `send_audio`، `send_document`، `send_video`، `send_animation`، `send_voice`، `send_media_group`، `send_location`، `send_contact` |
@@ -266,11 +305,11 @@ except baleRobot.NetworkError:              # مشکل اتصال
 | فایل | `get_file`، `download_file`، `file_url` |
 | دکمه‌ی inline | `answer_callback_query` |
 | اختصاصی بله | `ask_review`، `inquire_transaction` |
-| استیکر | `upload_sticker_file`، `create_new_sticker_set`، `add_sticker_to_set` |
+| استیکر | `send_sticker`, `upload_sticker_file`، `create_new_sticker_set`، `add_sticker_to_set` |
 | پرداخت | `send_invoice`، `create_invoice_link`، `answer_pre_checkout_query` |
 | آپدیت و وب‌هوک | `get_updates`، `set_webhook`، `delete_webhook`، `get_webhook_info` |
 
-همه‌ی متدها پارامتر `**kwargs` هم دارند؛ پس هر پارامتر جدید یا تکمیلی API بازو (مثل `parse_mode` یا `allowed_updates`) را هم می‌توانید بفرستید، بی‌آنکه منتظر به‌روزرسانی کتابخانه بمانید.
+پارامترهای اضافه از طریق `**kwargs` عیناً ارسال می‌شوند. پذیرش آن‌ها به سرور بله بستگی دارد.
 
 ## اجرای تست‌ها
 

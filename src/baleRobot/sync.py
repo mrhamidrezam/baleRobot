@@ -26,14 +26,30 @@ from typing import Any
 
 from ._portal import EventLoopThread
 from .client import DEFAULT_BASE_URL, AsyncBaleClient, InputMedia, ReplyMarkup
+from .types.bot import (
+    BotCommand,
+    BotDescription,
+    BotName,
+    BotShortDescription,
+    ForumTopic,
+    InputProfilePhotoStatic,
+)
 from .types.chat_members import ChatMember
 from .types.files import File
-from .types.input import InputSticker
+from .types.input import FileSource, InputSticker
 from .types.keyboards import InlineKeyboardMarkup
 from .types.messages import Message, MessageId
 from .types.payments import LabeledPrice, Transaction
 from .types.updates import Update, WebhookInfo
 from .types.users import ChatFullInfo, User
+from .types.wallet import (
+    DailyCashout,
+    Refund,
+    Settlement,
+    SettlementStatus,
+    WalletBalance,
+    WalletTransactions,
+)
 
 __all__ = ["BaleClient"]
 
@@ -118,6 +134,74 @@ class BaleClient:
         """تست توکن و دریافت اطلاعات پایه‌ی بازو (متد ``getMe``)."""
         return self._run(self._async.get_me(**kwargs))
 
+    def set_my_commands(
+        self, commands: Sequence[BotCommand | dict[str, Any]], **kwargs: Any
+    ) -> bool:
+        """جایگزینی فهرست فرمان‌ها برای همه کاربران (``setMyCommands``)."""
+        return self._run(self._async.set_my_commands(commands=commands, **kwargs))
+
+    def get_my_commands(self, **kwargs: Any) -> list[BotCommand]:
+        """گرفتن فهرست فرمان‌ها (``getMyCommands``)."""
+        return self._run(self._async.get_my_commands(**kwargs))
+
+    def delete_my_commands(self, **kwargs: Any) -> bool:
+        """پاک کردن فهرست فرمان‌ها (``deleteMyCommands``)."""
+        return self._run(self._async.delete_my_commands(**kwargs))
+
+    def set_my_settings(
+        self,
+        *,
+        can_join_groups: bool | None = None,
+        has_topics_enabled: bool | None = None,
+        allows_users_to_create_topics: bool | None = None,
+        **kwargs: Any,
+    ) -> bool:
+        """تنظیم عضویت در گروه و موضوع‌های گفتگوی خصوصی (``setMySettings``)."""
+        return self._run(
+            self._async.set_my_settings(
+                can_join_groups=can_join_groups,
+                has_topics_enabled=has_topics_enabled,
+                allows_users_to_create_topics=allows_users_to_create_topics,
+                **kwargs,
+            )
+        )
+
+    def set_my_name(self, name: str, **kwargs: Any) -> bool:
+        """تغییر نام بازو (``setMyName``)."""
+        return self._run(self._async.set_my_name(name=name, **kwargs))
+
+    def get_my_name(self, **kwargs: Any) -> BotName:
+        """خواندن نام بازو (``getMyName``)."""
+        return self._run(self._async.get_my_name(**kwargs))
+
+    def set_my_description(self, description: str, **kwargs: Any) -> bool:
+        """تنظیم متن خوش‌آمدگویی یا حذف آن با رشته خالی (``setMyDescription``)."""
+        return self._run(self._async.set_my_description(description=description, **kwargs))
+
+    def get_my_description(self, **kwargs: Any) -> BotDescription:
+        """دریافت متن خوش‌آمدگویی (``getMyDescription``)."""
+        return self._run(self._async.get_my_description(**kwargs))
+
+    def set_my_short_description(self, short_description: str, **kwargs: Any) -> bool:
+        """تنظیم توضیحات کوتاه پروفایل (``setMyShortDescription``)."""
+        return self._run(
+            self._async.set_my_short_description(short_description=short_description, **kwargs)
+        )
+
+    def get_my_short_description(self, **kwargs: Any) -> BotShortDescription:
+        """دریافت توضیحات کوتاه پروفایل (``getMyShortDescription``)."""
+        return self._run(self._async.get_my_short_description(**kwargs))
+
+    def set_my_profile_photo(
+        self, photo: InputProfilePhotoStatic | FileSource, **kwargs: Any
+    ) -> bool:
+        """بارگذاری عکس جدید با Path یا InputFile (``setMyProfilePhoto``)."""
+        return self._run(self._async.set_my_profile_photo(photo=photo, **kwargs))
+
+    def remove_my_profile_photo(self, **kwargs: Any) -> bool:
+        """حذف تصویر پروفایل بازو (``removeMyProfilePhoto``)."""
+        return self._run(self._async.remove_my_profile_photo(**kwargs))
+
     def send_message(
         self,
         chat_id: str | int,
@@ -125,6 +209,7 @@ class BaleClient:
         *,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال پیام متنی (متد ``sendMessage``)."""
@@ -134,6 +219,7 @@ class BaleClient:
                 text,
                 reply_to_message_id=reply_to_message_id,
                 reply_markup=reply_markup,
+                message_thread_id=message_thread_id,
                 **kwargs,
             )
         )
@@ -166,6 +252,8 @@ class BaleClient:
         caption: str | None = None,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        from_chat_id: int | str | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال تصویر (متد ``sendPhoto``)."""
@@ -176,6 +264,8 @@ class BaleClient:
                 caption=caption,
                 reply_to_message_id=reply_to_message_id,
                 reply_markup=reply_markup,
+                from_chat_id=from_chat_id,
+                message_thread_id=message_thread_id,
                 **kwargs,
             )
         )
@@ -188,6 +278,7 @@ class BaleClient:
         caption: str | None = None,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال فایل صوتی (متد ``sendAudio``)."""
@@ -198,6 +289,7 @@ class BaleClient:
                 caption=caption,
                 reply_to_message_id=reply_to_message_id,
                 reply_markup=reply_markup,
+                message_thread_id=message_thread_id,
                 **kwargs,
             )
         )
@@ -210,6 +302,7 @@ class BaleClient:
         caption: str | None = None,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال سند/فایل عمومی (متد ``sendDocument``)."""
@@ -220,6 +313,7 @@ class BaleClient:
                 caption=caption,
                 reply_to_message_id=reply_to_message_id,
                 reply_markup=reply_markup,
+                message_thread_id=message_thread_id,
                 **kwargs,
             )
         )
@@ -232,6 +326,7 @@ class BaleClient:
         caption: str | None = None,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال ویدیو (متد ``sendVideo``)."""
@@ -242,6 +337,7 @@ class BaleClient:
                 caption=caption,
                 reply_to_message_id=reply_to_message_id,
                 reply_markup=reply_markup,
+                message_thread_id=message_thread_id,
                 **kwargs,
             )
         )
@@ -254,6 +350,7 @@ class BaleClient:
         caption: str | None = None,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال انیمیشن (متد ``sendAnimation``)."""
@@ -264,6 +361,7 @@ class BaleClient:
                 caption=caption,
                 reply_to_message_id=reply_to_message_id,
                 reply_markup=reply_markup,
+                message_thread_id=message_thread_id,
                 **kwargs,
             )
         )
@@ -276,6 +374,7 @@ class BaleClient:
         caption: str | None = None,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال پیام صوتی (متد ``sendVoice``)."""
@@ -286,6 +385,7 @@ class BaleClient:
                 caption=caption,
                 reply_to_message_id=reply_to_message_id,
                 reply_markup=reply_markup,
+                message_thread_id=message_thread_id,
                 **kwargs,
             )
         )
@@ -298,7 +398,7 @@ class BaleClient:
         reply_to_message_id: int | None = None,
         **kwargs: Any,
     ) -> list[Message]:
-        """ارسال آلبوم تصاویر/ویدیوها/اسناد/صوت (متد ``sendMediaGroup``)."""
+        """ارسال آلبوم تصاویر و ویدیوها (متد ``sendMediaGroup``)."""
         return self._run(
             self._async.send_media_group(
                 chat_id, media, reply_to_message_id=reply_to_message_id, **kwargs
@@ -379,6 +479,28 @@ class BaleClient:
     # ------------------------------------------------------------------ #
     # مدیریت گفتگو و اعضا
     # ------------------------------------------------------------------ #
+    def create_forum_topic(self, chat_id: str | int, name: str, **kwargs: Any) -> ForumTopic:
+        """ساخت موضوع در گفتگوی خصوصی (``createForumTopic``)."""
+        return self._run(self._async.create_forum_topic(chat_id=chat_id, name=name, **kwargs))
+
+    def edit_forum_topic(
+        self, chat_id: str | int, message_thread_id: int, *, name: str | None = None, **kwargs: Any
+    ) -> bool:
+        """تغییر نام موضوع (``editForumTopic``)."""
+        return self._run(
+            self._async.edit_forum_topic(
+                chat_id=chat_id, message_thread_id=message_thread_id, name=name, **kwargs
+            )
+        )
+
+    def delete_forum_topic(self, chat_id: str | int, message_thread_id: int, **kwargs: Any) -> bool:
+        """حذف موضوع خصوصی (``deleteForumTopic``)."""
+        return self._run(
+            self._async.delete_forum_topic(
+                chat_id=chat_id, message_thread_id=message_thread_id, **kwargs
+            )
+        )
+
     def ban_chat_member(self, chat_id: str | int, user_id: int, **kwargs: Any) -> bool:
         """مسدودکردن کاربر در گروه/کانال (متد ``banChatMember``)."""
         return self._run(self._async.ban_chat_member(chat_id, user_id, **kwargs))
@@ -455,7 +577,7 @@ class BaleClient:
         return self._run(self._async.pin_chat_message(chat_id, message_id, **kwargs))
 
     def unpin_chat_message(self, chat_id: str | int, message_id: int, **kwargs: Any) -> bool:
-        """حذف سنجاق یک پیام مشخص (متد ``unPinChatMessage``)."""
+        """حذف سنجاق یک پیام مشخص (متد ``unpinChatMessage``)."""
         return self._run(self._async.unpin_chat_message(chat_id, message_id, **kwargs))
 
     def unpin_all_chat_messages(self, chat_id: str | int, **kwargs: Any) -> bool:
@@ -543,6 +665,10 @@ class BaleClient:
     # ------------------------------------------------------------------ #
     # استیکرها
     # ------------------------------------------------------------------ #
+    def send_sticker(self, chat_id: str | int, sticker: FileSource, **kwargs: Any) -> Message:
+        """ارسال استیکر با شناسه یا فایل (``sendSticker``)."""
+        return self._run(self._async.send_sticker(chat_id=chat_id, sticker=sticker, **kwargs))
+
     def upload_sticker_file(self, user_id: int, sticker: Any, **kwargs: Any) -> File:
         """آپلود فایل استیکر برای استفاده در متدهای بعدی (متد ``uploadStickerFile``)."""
         return self._run(self._async.upload_sticker_file(user_id, sticker, **kwargs))
@@ -580,6 +706,7 @@ class BaleClient:
         *,
         photo_url: str | None = None,
         reply_to_message_id: int | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال درخواست پول/صورتحساب (متد ``sendInvoice``)."""
@@ -593,6 +720,7 @@ class BaleClient:
                 prices,
                 photo_url=photo_url,
                 reply_to_message_id=reply_to_message_id,
+                message_thread_id=message_thread_id,
                 **kwargs,
             )
         )
@@ -626,6 +754,74 @@ class BaleClient:
             self._async.answer_pre_checkout_query(
                 pre_checkout_query_id, ok, error_message=error_message, **kwargs
             )
+        )
+
+    def refund_transaction(
+        self, user_id: int, transaction_id: str, *, amount: int | None = None, **kwargs: Any
+    ) -> Refund:
+        """برگشت وجه به ریال، با صفر یا بدون مبلغ کل وجه برگشت می‌خورد (``refundTransaction``)."""
+        return self._run(
+            self._async.refund_transaction(
+                user_id=user_id, transaction_id=transaction_id, amount=amount, **kwargs
+            )
+        )
+
+    def refund_star_payment(
+        self, user_id: int, telegram_payment_charge_id: str, **kwargs: Any
+    ) -> bool:
+        """برگشت کامل پرداخت با شناسه رسید (``refundStarPayment``)."""
+        return self._run(
+            self._async.refund_star_payment(
+                user_id=user_id, telegram_payment_charge_id=telegram_payment_charge_id, **kwargs
+            )
+        )
+
+    def get_wallet_transactions(
+        self,
+        provider_token: str,
+        *,
+        page_number: int | None = None,
+        page_size: int | None = None,
+        from_date: int | None = None,
+        to_date: int | None = None,
+        **kwargs: Any,
+    ) -> WalletTransactions:
+        """گردش حساب با بازه زمانی به میلی‌ثانیه (``getWalletTransactions``)."""
+        return self._run(
+            self._async.get_wallet_transactions(
+                provider_token=provider_token,
+                page_number=page_number,
+                page_size=page_size,
+                from_date=from_date,
+                to_date=to_date,
+                **kwargs,
+            )
+        )
+
+    def get_wallet_balance(self, provider_token: str, **kwargs: Any) -> WalletBalance:
+        """دریافت موجودی ریالی و تنظیمات تسویه (``getWalletBalance``)."""
+        return self._run(self._async.get_wallet_balance(provider_token=provider_token, **kwargs))
+
+    def settlement(self, provider_token: str, request_id: str, **kwargs: Any) -> Settlement:
+        """ثبت درخواست تسویه با UUID یکتا، نتیجه را پیگیری کنید (``settlement``)."""
+        return self._run(
+            self._async.settlement(provider_token=provider_token, request_id=request_id, **kwargs)
+        )
+
+    def inquire_settlement(
+        self, provider_token: str, request_id: str, **kwargs: Any
+    ) -> SettlementStatus:
+        """پیگیری تسویه با همان UUID (``inquireSettlement``)."""
+        return self._run(
+            self._async.inquire_settlement(
+                provider_token=provider_token, request_id=request_id, **kwargs
+            )
+        )
+
+    def set_daily_cashout(self, provider_token: str, enabled: bool, **kwargs: Any) -> DailyCashout:
+        """تغییر تسویه خودکار برای کل کیف پول تجاری (``setDailyCashout``)."""
+        return self._run(
+            self._async.set_daily_cashout(provider_token=provider_token, enabled=enabled, **kwargs)
         )
 
     def inquire_transaction(self, transaction_id: str, **kwargs: Any) -> Transaction:

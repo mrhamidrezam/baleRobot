@@ -1,6 +1,6 @@
 """baleRobot — کتابخانه‌ی کامل پایتون برای API بازو (ربات‌ساز پیام‌رسان بله).
 
-این کتابخانه **کل مستندات رسمی API بازو** را پوشش می‌دهد: ارسال پیام و رسانه،
+این کتابخانه **۷۲ متد مستند API بازو** را پوشش می‌دهد: ارسال پیام و رسانه،
 مدیریت گفتگو و اعضا، ویرایش پیام، استیکرها، پرداخت کیف‌پول بله، وب‌هوک،
 دریافت آپدیت‌ها، متدهای اختصاصی بله (``askReview`` و ``inquireTransaction``) و
 API کسب‌وکاری برای پیام انبوه.
@@ -59,6 +59,7 @@ from .errors import (
 from .formatting import bold, escape_markdown, inline_note, italic, link
 from .miniapp import WebAppInitData, WebAppUser, parse_init_data, validate_init_data
 from .polling import run_polling, run_polling_sync
+from .router import Router
 from .sync import BaleClient
 from .types import (
     Animation,
@@ -110,6 +111,24 @@ from .types import (
     WebAppInfo,
     WebhookInfo,
 )
+from .types.bot import (
+    BotCommand,
+    BotDescription,
+    BotName,
+    BotShortDescription,
+    ForumTopic,
+    ForumTopicCreated,
+    InputProfilePhotoStatic,
+)
+from .types.wallet import (
+    DailyCashout,
+    Refund,
+    Settlement,
+    SettlementStatus,
+    WalletBalance,
+    WalletRecord,
+    WalletTransactions,
+)
 from .webhook import parse_update
 
 __all__ = [  # noqa: RUF022 - گروه‌بندی با کامنت‌های فارسی عمداً حفظ شده است
@@ -156,7 +175,22 @@ __all__ = [  # noqa: RUF022 - گروه‌بندی با کامنت‌های فا�
     "ServerError",
     "InvalidInitData",
     # انواع
+    "Router",
     "BaleObject",
+    "Refund",
+    "WalletRecord",
+    "WalletTransactions",
+    "WalletBalance",
+    "Settlement",
+    "SettlementStatus",
+    "DailyCashout",
+    "BotCommand",
+    "BotName",
+    "BotDescription",
+    "BotShortDescription",
+    "ForumTopic",
+    "ForumTopicCreated",
+    "InputProfilePhotoStatic",
     "User",
     "Chat",
     "ChatFullInfo",

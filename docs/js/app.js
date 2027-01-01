@@ -5,65 +5,85 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. All 56 Bale API Methods Dataset
+  // 1. All 72 Bale API Methods Dataset
   const API_METHODS = [
-    { name: 'ask_review', bale: 'askReview', cat: 'exclusive', args: 'user_id, delay_seconds=0', desc: 'نمایش فرم رضایت‌سنجی و امتیازدهی بازو به کاربر در پیام‌رسان بله', exclusive: true },
-    { name: 'inquire_transaction', bale: 'inquireTransaction', cat: 'exclusive', args: 'transaction_id', desc: 'استعلام وضعیت لحظه‌ای تراکنش کیف‌پول بله (pending, paid, failed)', exclusive: true },
-    { name: 'send_invoice', bale: 'sendInvoice', cat: 'payments', args: 'chat_id, title, description, payload, provider_token, prices, ...', desc: 'ارسال فاکتور پرداخت مستقیم از طریق کیف‌پول بله به ریال', exclusive: false },
-    { name: 'create_invoice_link', bale: 'createInvoiceLink', cat: 'payments', args: 'title, description, payload, provider_token, prices, ...', desc: 'ایجاد لینک پرداخت مستقیم فاکتور برای استفاده در وب و مینی‌اپ‌ها', exclusive: false },
-    { name: 'answer_pre_checkout_query', bale: 'answerPreCheckoutQuery', cat: 'payments', args: 'pre_checkout_query_id, ok, error_message=None', desc: 'پاسخ به تاییدیه پیش از تراکنش کیف‌پول (مهلت پاسخ حداکثر ۱۰ ثانیه)', exclusive: false },
+    { name: 'create_forum_topic', result: 'ForumTopic', bale: 'createForumTopic', cat: 'chat', args: 'chat_id, name', desc: 'ساخت موضوع در گفتگوی خصوصی', exclusive: false },
+    { name: 'edit_forum_topic', result: 'bool', bale: 'editForumTopic', cat: 'chat', args: 'chat_id, message_thread_id, *, name=None', desc: 'تغییر نام موضوع', exclusive: false },
+    { name: 'delete_forum_topic', result: 'bool', bale: 'deleteForumTopic', cat: 'chat', args: 'chat_id, message_thread_id', desc: 'حذف موضوع', exclusive: false },
+    { name: 'set_my_commands', result: 'bool', bale: 'setMyCommands', cat: 'bot', args: 'commands', desc: 'جایگزینی فهرست فرمان‌ها برای همه کاربران', exclusive: false },
+    { name: 'get_my_commands', result: 'list[BotCommand]', bale: 'getMyCommands', cat: 'bot', args: '', desc: 'گرفتن فهرست فرمان‌ها', exclusive: false },
+    { name: 'delete_my_commands', result: 'bool', bale: 'deleteMyCommands', cat: 'bot', args: '', desc: 'پاک کردن فهرست فرمان‌ها', exclusive: false },
+    { name: 'set_my_settings', result: 'bool', bale: 'setMySettings', cat: 'bot', args: '*, can_join_groups=None, has_topics_enabled=None, allows_users_to_create_topics=None', desc: 'تنظیم عضویت در گروه و موضوع‌های گفتگوی خصوصی', exclusive: false },
+    { name: 'set_my_name', result: 'bool', bale: 'setMyName', cat: 'bot', args: 'name', desc: 'تغییر نام بازو', exclusive: false },
+    { name: 'get_my_name', result: 'BotName', bale: 'getMyName', cat: 'bot', args: '', desc: 'خواندن نام بازو', exclusive: false },
+    { name: 'set_my_description', result: 'bool', bale: 'setMyDescription', cat: 'bot', args: 'description', desc: 'تنظیم متن خوش‌آمدگویی یا حذف آن با رشته خالی', exclusive: false },
+    { name: 'get_my_description', result: 'BotDescription', bale: 'getMyDescription', cat: 'bot', args: '', desc: 'دریافت متن خوش‌آمدگویی', exclusive: false },
+    { name: 'set_my_short_description', result: 'bool', bale: 'setMyShortDescription', cat: 'bot', args: 'short_description', desc: 'تنظیم توضیحات کوتاه پروفایل', exclusive: false },
+    { name: 'get_my_short_description', result: 'BotShortDescription', bale: 'getMyShortDescription', cat: 'bot', args: '', desc: 'دریافت توضیحات کوتاه پروفایل', exclusive: false },
+    { name: 'set_my_profile_photo', result: 'bool', bale: 'setMyProfilePhoto', cat: 'bot', args: 'photo', desc: 'بارگذاری عکس جدید با Path یا InputFile', exclusive: false },
+    { name: 'remove_my_profile_photo', result: 'bool', bale: 'removeMyProfilePhoto', cat: 'bot', args: '', desc: 'حذف تصویر پروفایل بازو', exclusive: false },
+    { name: 'send_sticker', result: 'Message', bale: 'sendSticker', cat: 'stickers', args: 'chat_id, sticker', desc: 'ارسال استیکر با شناسه یا فایل', exclusive: false },
+    { name: 'refund_transaction', result: 'Refund', bale: 'refundTransaction', cat: 'payments', args: 'user_id, transaction_id, *, amount=None', desc: 'برگشت وجه به ریال، با صفر یا بدون مبلغ کل وجه برگشت می‌خورد', exclusive: false },
+    { name: 'refund_star_payment', result: 'bool', bale: 'refundStarPayment', cat: 'payments', args: 'user_id, telegram_payment_charge_id', desc: 'برگشت کامل پرداخت با شناسه رسید', exclusive: false },
+    { name: 'get_wallet_transactions', result: 'WalletTransactions', bale: 'getWalletTransactions', cat: 'payments', args: 'provider_token, *, page_number=None, page_size=None, from_date=None, to_date=None', desc: 'گردش حساب با بازه زمانی به میلی‌ثانیه', exclusive: false },
+    { name: 'get_wallet_balance', result: 'WalletBalance', bale: 'getWalletBalance', cat: 'payments', args: 'provider_token', desc: 'دریافت موجودی ریالی و تنظیمات تسویه', exclusive: false },
+    { name: 'settlement', result: 'Settlement', bale: 'settlement', cat: 'payments', args: 'provider_token, request_id', desc: 'ثبت درخواست تسویه با UUID یکتا، نتیجه را پیگیری کنید', exclusive: false },
+    { name: 'inquire_settlement', result: 'SettlementStatus', bale: 'inquireSettlement', cat: 'payments', args: 'provider_token, request_id', desc: 'پیگیری تسویه با همان UUID', exclusive: false },
+    { name: 'set_daily_cashout', result: 'DailyCashout', bale: 'setDailyCashout', cat: 'payments', args: 'provider_token, enabled', desc: 'تغییر تسویه خودکار برای کل کیف پول تجاری', exclusive: false },
+    { name: 'ask_review', result: 'bool', bale: 'askReview', cat: 'exclusive', args: 'user_id, delay_seconds', desc: 'نمایش فرم رضایت‌سنجی و امتیازدهی بازو به کاربر در پیام‌رسان بله', exclusive: true },
+    { name: 'inquire_transaction', result: 'Transaction', bale: 'inquireTransaction', cat: 'exclusive', args: 'transaction_id', desc: 'استعلام وضعیت لحظه‌ای تراکنش کیف‌پول بله (از جمله refunded و partially_refunded)', exclusive: true },
+    { name: 'send_invoice', result: 'Message', bale: 'sendInvoice', cat: 'payments', args: 'chat_id, title, description, payload, provider_token, prices, *, photo_url=None, reply_to_message_id=None, message_thread_id=None', desc: 'ارسال فاکتور پرداخت مستقیم از طریق کیف‌پول بله به ریال', exclusive: false },
+    { name: 'create_invoice_link', result: 'str', bale: 'createInvoiceLink', cat: 'payments', args: 'title, description, payload, provider_token, prices', desc: 'ایجاد لینک پرداخت مستقیم فاکتور برای استفاده در وب و مینی‌اپ‌ها', exclusive: false },
+    { name: 'answer_pre_checkout_query', result: 'bool', bale: 'answerPreCheckoutQuery', cat: 'payments', args: 'pre_checkout_query_id, ok, *, error_message=None', desc: 'پاسخ به تاییدیه پیش از تراکنش کیف‌پول (مهلت پاسخ حداکثر ۱۰ ثانیه)', exclusive: false },
 
-    { name: 'send_message', bale: 'sendMessage', cat: 'messages', args: 'chat_id, text, reply_markup=None, ...', desc: 'ارسال پیام متنی با پشتیبانی کامل از مارک‌داون بله و کیبوردها', exclusive: false },
-    { name: 'forward_message', bale: 'forwardMessage', cat: 'messages', args: 'chat_id, from_chat_id, message_id', desc: 'بازارسال (فوروارد) پیام به گفتگوی دیگر با ارجاع به منبع اصلی', exclusive: false },
-    { name: 'copy_message', bale: 'copyMessage', cat: 'messages', args: 'chat_id, from_chat_id, message_id, ...', desc: 'کپی کردن پیام بدون لینک و ارجاع به پیام فرستنده اصلی', exclusive: false },
-    { name: 'edit_message_text', bale: 'editMessageText', cat: 'messages', args: 'chat_id, message_id, text, reply_markup=None', desc: 'ویرایش متن پیام ارسال شده توسط بازو (تا ۴۰۹۶ کاراکتر)', exclusive: false },
-    { name: 'edit_message_caption', bale: 'editMessageCaption', cat: 'messages', args: 'chat_id, message_id, caption, ...', desc: 'ویرایش زیرنویس پیام‌های چندرسانه‌ای', exclusive: false },
-    { name: 'edit_message_reply_markup', bale: 'editMessageReplyMarkup', cat: 'messages', args: 'chat_id, message_id, reply_markup', desc: 'تغییر یا حذف کیبورد شیشه‌ای پیام بدون ویرایش محتوا', exclusive: false },
-    { name: 'delete_message', bale: 'deleteMessage', cat: 'messages', args: 'chat_id, message_id', desc: 'حذف یک پیام مشخص از گفتگوی دوطرفه، گروه یا کانال', exclusive: false },
-    { name: 'answer_callback_query', bale: 'answerCallbackQuery', cat: 'messages', args: 'callback_query_id, text=None, show_alert=False', desc: 'پاسخ به کلیک کاربر روی دکمه‌های شیشه‌ای (Inline)', exclusive: false },
+    { name: 'send_message', result: 'Message', bale: 'sendMessage', cat: 'messages', args: 'chat_id, text, *, reply_to_message_id=None, reply_markup=None, message_thread_id=None', desc: 'ارسال پیام متنی با پشتیبانی کامل از مارک‌داون بله و کیبوردها', exclusive: false },
+    { name: 'forward_message', result: 'Message', bale: 'forwardMessage', cat: 'messages', args: 'chat_id, from_chat_id, message_id', desc: 'بازارسال (فوروارد) پیام به گفتگوی دیگر با ارجاع به منبع اصلی', exclusive: false },
+    { name: 'copy_message', result: 'MessageId', bale: 'copyMessage', cat: 'messages', args: 'chat_id, from_chat_id, message_id', desc: 'کپی کردن پیام بدون لینک و ارجاع به پیام فرستنده اصلی', exclusive: false },
+    { name: 'edit_message_text', result: 'Message | bool', bale: 'editMessageText', cat: 'messages', args: 'chat_id, message_id, text, *, reply_markup=None', desc: 'ویرایش متن پیام ارسال شده توسط بازو (تا ۴۰۹۶ کاراکتر)', exclusive: false },
+    { name: 'edit_message_caption', result: 'Message | bool', bale: 'editMessageCaption', cat: 'messages', args: 'chat_id, message_id, *, caption=None, reply_markup=None', desc: 'ویرایش زیرنویس پیام‌های چندرسانه‌ای', exclusive: false },
+    { name: 'edit_message_reply_markup', result: 'Message | bool', bale: 'editMessageReplyMarkup', cat: 'messages', args: 'chat_id, message_id, *, reply_markup=None', desc: 'تغییر یا حذف کیبورد شیشه‌ای پیام بدون ویرایش محتوا', exclusive: false },
+    { name: 'delete_message', result: 'bool', bale: 'deleteMessage', cat: 'messages', args: 'chat_id, message_id', desc: 'حذف یک پیام مشخص از گفتگوی دوطرفه، گروه یا کانال', exclusive: false },
+    { name: 'answer_callback_query', result: 'bool', bale: 'answerCallbackQuery', cat: 'messages', args: 'callback_query_id, *, text=None, show_alert=None', desc: 'پاسخ به کلیک کاربر روی دکمه‌های شیشه‌ای (Inline)', exclusive: false },
 
-    { name: 'send_photo', bale: 'sendPhoto', cat: 'media', args: 'chat_id, photo, caption=None, ...', desc: 'ارسال تصویر از طریق فایل محلی، آدرس URL، بایت‌ها یا file_id', exclusive: false },
-    { name: 'send_document', bale: 'sendDocument', cat: 'media', args: 'chat_id, document, caption=None, ...', desc: 'ارسال اسناد، PDF، فشرده و فایل‌های عمومی تا سقف ۵۰ مگابایت', exclusive: false },
-    { name: 'send_audio', bale: 'sendAudio', cat: 'media', args: 'chat_id, audio, caption=None, ...', desc: 'ارسال فایل صوتی و موسیقی با فرمت MP3 یا M4A تا سقف ۵۰ مگابایت', exclusive: false },
-    { name: 'send_video', bale: 'sendVideo', cat: 'media', args: 'chat_id, video, caption=None, ...', desc: 'ارسال ویدیوی استاندارد MP4 / MPEG4 با قابلیت پخش درون برنامه‌ای', exclusive: false },
-    { name: 'send_animation', bale: 'sendAnimation', cat: 'media', args: 'chat_id, animation, caption=None', desc: 'ارسال فایل گیف متحرک یا ویدیوی H.264 بی‌صدا', exclusive: false },
-    { name: 'send_voice', bale: 'sendVoice', cat: 'media', args: 'chat_id, voice, caption=None, ...', desc: 'ارسال ویس و پیام صوتی ضبط‌شده در فرمت OGG/Opus', exclusive: false },
-    { name: 'send_media_group', bale: 'sendMediaGroup', cat: 'media', args: 'chat_id, media', desc: 'ارسال آلبوم تصویری و ویدیویی چندتایی (آپلود خودکار فایل‌های محلی)', exclusive: false },
-    { name: 'send_location', bale: 'sendLocation', cat: 'media', args: 'chat_id, latitude, longitude', desc: 'ارسال مختصات جغرافیایی و نقطه روی نقشه', exclusive: false },
-    { name: 'send_contact', bale: 'sendContact', cat: 'media', args: 'chat_id, phone_number, first_name, last_name=None', desc: 'ارسال کارت مخاطب شامل شماره تلفن و نام', exclusive: false },
-    { name: 'get_file', bale: 'getFile', cat: 'media', args: 'file_id', desc: 'دریافت مسیر دانلود فایل و حجم آن (لینک یک ساعت معتبر است)', exclusive: false },
-    { name: 'download_file', bale: 'downloadFile', cat: 'media', args: 'file, destination=None', desc: 'دانلود بایت‌های فایل یا ذخیره مستقیم آن روی دیسک', exclusive: false },
-    { name: 'file_url', bale: 'fileUrl', cat: 'media', args: 'file_path', desc: 'تولید لینک مستقیم دانلود بر روی سرورهای بله', exclusive: false },
+    { name: 'send_photo', result: 'Message', bale: 'sendPhoto', cat: 'media', args: 'chat_id, photo, *, caption=None, reply_to_message_id=None, reply_markup=None, from_chat_id=None, message_thread_id=None', desc: 'ارسال تصویر از طریق فایل محلی، آدرس URL، بایت‌ها یا file_id', exclusive: false },
+    { name: 'send_document', result: 'Message', bale: 'sendDocument', cat: 'media', args: 'chat_id, document, *, caption=None, reply_to_message_id=None, reply_markup=None, message_thread_id=None', desc: 'ارسال اسناد، PDF، فشرده و فایل‌های عمومی تا سقف ۵۰ مگابایت', exclusive: false },
+    { name: 'send_audio', result: 'Message', bale: 'sendAudio', cat: 'media', args: 'chat_id, audio, *, caption=None, reply_to_message_id=None, reply_markup=None, message_thread_id=None', desc: 'ارسال فایل صوتی و موسیقی با فرمت MP3 یا M4A تا سقف ۵۰ مگابایت', exclusive: false },
+    { name: 'send_video', result: 'Message', bale: 'sendVideo', cat: 'media', args: 'chat_id, video, *, caption=None, reply_to_message_id=None, reply_markup=None, message_thread_id=None', desc: 'ارسال ویدیوی استاندارد MP4 / MPEG4 با قابلیت پخش درون برنامه‌ای', exclusive: false },
+    { name: 'send_animation', result: 'Message', bale: 'sendAnimation', cat: 'media', args: 'chat_id, animation, *, caption=None, reply_to_message_id=None, reply_markup=None, message_thread_id=None', desc: 'ارسال فایل گیف متحرک یا ویدیوی H.264 بی‌صدا', exclusive: false },
+    { name: 'send_voice', result: 'Message', bale: 'sendVoice', cat: 'media', args: 'chat_id, voice, *, caption=None, reply_to_message_id=None, reply_markup=None, message_thread_id=None', desc: 'ارسال ویس و پیام صوتی ضبط‌شده در فرمت OGG/Opus', exclusive: false },
+    { name: 'send_media_group', result: 'list[Message]', bale: 'sendMediaGroup', cat: 'media', args: 'chat_id, media, *, reply_to_message_id=None', desc: 'ارسال آلبوم تصویری و ویدیویی چندتایی (آپلود خودکار فایل‌های محلی)', exclusive: false },
+    { name: 'send_location', result: 'Message', bale: 'sendLocation', cat: 'media', args: 'chat_id, latitude, longitude, *, horizontal_accuracy=None, reply_to_message_id=None, reply_markup=None', desc: 'ارسال مختصات جغرافیایی و نقطه روی نقشه', exclusive: false },
+    { name: 'send_contact', result: 'Message', bale: 'sendContact', cat: 'media', args: 'chat_id, phone_number, first_name, *, last_name=None, reply_to_message_id=None, reply_markup=None', desc: 'ارسال کارت مخاطب شامل شماره تلفن و نام', exclusive: false },
+    { name: 'get_file', result: 'File', bale: 'getFile', cat: 'media', args: 'file_id', desc: 'دریافت مسیر دانلود فایل و حجم آن (لینک یک ساعت معتبر است)', exclusive: false },
 
-    { name: 'get_me', bale: 'getMe', cat: 'chat', args: '', desc: 'تست اعتبار توکن و دریافت شناسه و نام کاربری بازو', exclusive: false },
-    { name: 'get_chat', bale: 'getChat', cat: 'chat', args: 'chat_id', desc: 'دریافت مشخصات کامل گفتگو، کانال یا گروه', exclusive: false },
-    { name: 'send_chat_action', bale: 'sendChatAction', cat: 'chat', args: 'chat_id, action', desc: 'نمایش وضعیت در حال تایپ، ارسال تصویر یا ارسال صوت برای کاربر', exclusive: false },
-    { name: 'ban_chat_member', bale: 'banChatMember', cat: 'chat', args: 'chat_id, user_id', desc: 'اخراج و مسدود کردن کاربر در گروه یا کانال', exclusive: false },
-    { name: 'unban_chat_member', bale: 'unbanChatMember', cat: 'chat', args: 'chat_id, user_id, only_if_banned=False', desc: 'رفع مسدودیت کاربر مسدود شده در گروه یا کانال', exclusive: false },
-    { name: 'promote_chat_member', bale: 'promoteChatMember', cat: 'chat', args: 'chat_id, user_id, can_delete_messages=None, ...', desc: 'ارتقای کاربر به مدیر با تعیین دقیق سطوح دسترسی', exclusive: false },
-    { name: 'get_chat_administrators', bale: 'getChatAdministrators', cat: 'chat', args: 'chat_id', desc: 'دریافت فهرست تمام مدیران گروه یا کانال', exclusive: false },
-    { name: 'get_chat_member', bale: 'getChatMember', cat: 'chat', args: 'chat_id, user_id', desc: 'دریافت وضعیت و دسترسی‌های یک عضو خاص در گفتگو', exclusive: false },
-    { name: 'get_chat_members_count', bale: 'getChatMembersCount', cat: 'chat', args: 'chat_id', desc: 'دریافت تعداد کل اعضای گروه یا دنبال‌کنندگان کانال', exclusive: false },
-    { name: 'leave_chat', bale: 'leaveChat', cat: 'chat', args: 'chat_id', desc: 'خروج رسمی بازو از گروه یا کانال', exclusive: false },
-    { name: 'pin_chat_message', bale: 'pinChatMessage', cat: 'chat', args: 'chat_id, message_id', desc: 'سنجاق (پین) کردن یک پیام مهم در بالای گفتگو', exclusive: false },
-    { name: 'unpin_chat_message', bale: 'unPinChatMessage', cat: 'chat', args: 'chat_id, message_id', desc: 'حذف یک پیام از حالت پین', exclusive: false },
-    { name: 'unpin_all_chat_messages', bale: 'unpinAllChatMessages', cat: 'chat', args: 'chat_id', desc: 'حذف تمامی پیام‌های سنجاق شده در گفتگو', exclusive: false },
-    { name: 'set_chat_title', bale: 'setChatTitle', cat: 'chat', args: 'chat_id, title', desc: 'تغییر عنوان گروه یا کانال توسط بازوی مدیر', exclusive: false },
-    { name: 'set_chat_description', bale: 'setChatDescription', cat: 'chat', args: 'chat_id, description', desc: 'تغییر متن بیو و توضیحات گروه یا کانال', exclusive: false },
-    { name: 'set_chat_photo', bale: 'setChatPhoto', cat: 'chat', args: 'chat_id, photo', desc: 'تغییر تصویر پروفایل گروه یا کانال با آپلود تصویر جدید', exclusive: false },
-    { name: 'delete_chat_photo', bale: 'deleteChatPhoto', cat: 'chat', args: 'chat_id', desc: 'حذف تصویر پروفایل گروه یا کانال', exclusive: false },
-    { name: 'create_chat_invite_link', bale: 'createChatInviteLink', cat: 'chat', args: 'chat_id', desc: 'ایجاد لینک عضویت جدید برای گروه یا کانال', exclusive: false },
-    { name: 'revoke_chat_invite_link', bale: 'revokeChatInviteLink', cat: 'chat', args: 'chat_id, invite_link', desc: 'باطل کردن لینک عضویت قدیمی و جایگزینی با لینک نو', exclusive: false },
-    { name: 'export_chat_invite_link', bale: 'exportChatInviteLink', cat: 'chat', args: 'chat_id', desc: 'دریافت لینک اصلی دعوت به گروه', exclusive: false },
+    { name: 'get_me', result: 'User', bale: 'getMe', cat: 'chat', args: '', desc: 'تست اعتبار توکن و دریافت شناسه و نام کاربری بازو', exclusive: false },
+    { name: 'get_chat', result: 'ChatFullInfo', bale: 'getChat', cat: 'chat', args: 'chat_id', desc: 'دریافت مشخصات کامل گفتگو، کانال یا گروه', exclusive: false },
+    { name: 'send_chat_action', result: 'bool', bale: 'sendChatAction', cat: 'chat', args: 'chat_id, action', desc: 'نمایش وضعیت در حال تایپ، ارسال تصویر یا ارسال صوت برای کاربر', exclusive: false },
+    { name: 'ban_chat_member', result: 'bool', bale: 'banChatMember', cat: 'chat', args: 'chat_id, user_id', desc: 'اخراج و مسدود کردن کاربر در گروه یا کانال', exclusive: false },
+    { name: 'unban_chat_member', result: 'bool', bale: 'unbanChatMember', cat: 'chat', args: 'chat_id, user_id, *, only_if_banned=None', desc: 'رفع مسدودیت کاربر مسدود شده در گروه یا کانال', exclusive: false },
+    { name: 'promote_chat_member', result: 'bool', bale: 'promoteChatMember', cat: 'chat', args: 'chat_id, user_id, *, can_change_info=None, can_post_messages=None, can_edit_messages=None, can_delete_messages=None, can_manage_video_chats=None, can_invite_users=None, can_restrict_members=None', desc: 'ارتقای کاربر به مدیر با تعیین دقیق سطوح دسترسی', exclusive: false },
+    { name: 'get_chat_administrators', result: 'list[ChatMember]', bale: 'getChatAdministrators', cat: 'chat', args: 'chat_id', desc: 'دریافت فهرست تمام مدیران گروه یا کانال', exclusive: false },
+    { name: 'get_chat_member', result: 'ChatMember', bale: 'getChatMember', cat: 'chat', args: 'chat_id, user_id', desc: 'دریافت وضعیت و دسترسی‌های یک عضو خاص در گفتگو', exclusive: false },
+    { name: 'get_chat_members_count', result: 'int', bale: 'getChatMembersCount', cat: 'chat', args: 'chat_id', desc: 'دریافت تعداد کل اعضای گروه یا دنبال‌کنندگان کانال', exclusive: false },
+    { name: 'leave_chat', result: 'bool', bale: 'leaveChat', cat: 'chat', args: 'chat_id', desc: 'خروج رسمی بازو از گروه یا کانال', exclusive: false },
+    { name: 'pin_chat_message', result: 'bool', bale: 'pinChatMessage', cat: 'chat', args: 'chat_id, message_id', desc: 'سنجاق (پین) کردن یک پیام مهم در بالای گفتگو', exclusive: false },
+    { name: 'unpin_chat_message', result: 'bool', bale: 'unpinChatMessage', cat: 'chat', args: 'chat_id, message_id', desc: 'حذف یک پیام از حالت پین', exclusive: false },
+    { name: 'unpin_all_chat_messages', result: 'bool', bale: 'unpinAllChatMessages', cat: 'chat', args: 'chat_id', desc: 'حذف تمامی پیام‌های سنجاق شده در گفتگو', exclusive: false },
+    { name: 'set_chat_title', result: 'bool', bale: 'setChatTitle', cat: 'chat', args: 'chat_id, title', desc: 'تغییر عنوان گروه یا کانال توسط بازوی مدیر', exclusive: false },
+    { name: 'set_chat_description', result: 'bool', bale: 'setChatDescription', cat: 'chat', args: 'chat_id, description', desc: 'تغییر متن بیو و توضیحات گروه یا کانال', exclusive: false },
+    { name: 'delete_chat_photo', result: 'bool', bale: 'deleteChatPhoto', cat: 'chat', args: 'chat_id', desc: 'حذف تصویر پروفایل گروه یا کانال', exclusive: false },
+    { name: 'create_chat_invite_link', result: 'Any', bale: 'createChatInviteLink', cat: 'chat', args: 'chat_id', desc: 'ایجاد لینک عضویت جدید برای گروه یا کانال', exclusive: false },
+    { name: 'revoke_chat_invite_link', result: 'Any', bale: 'revokeChatInviteLink', cat: 'chat', args: 'chat_id, invite_link', desc: 'باطل کردن لینک عضویت قدیمی و جایگزینی با لینک نو', exclusive: false },
+    { name: 'export_chat_invite_link', result: 'Any', bale: 'exportChatInviteLink', cat: 'chat', args: 'chat_id', desc: 'ساخت لینک جدید و ابطال لینک قبلی', exclusive: false },
 
-    { name: 'get_updates', bale: 'getUpdates', cat: 'updates', args: 'offset=None, limit=None, timeout=None', desc: 'دریافت لیست آپدیت‌ها در حالت دریافت دستی و Long Polling', exclusive: false },
-    { name: 'set_webhook', bale: 'setWebhook', cat: 'updates', args: 'url, secret_token=None, max_connections=None', desc: 'تنظیم آدرس HTTPS وب‌هوک برای ارسال آنی رویدادها', exclusive: false },
-    { name: 'delete_webhook', bale: 'deleteWebhook', cat: 'updates', args: 'drop_pending_updates=False', desc: 'حذف وب‌هوک و بازگشت به حالت Polling', exclusive: false },
-    { name: 'get_webhook_info', bale: 'getWebhookInfo', cat: 'updates', args: '', desc: 'مشاهده آدرس فعلی وب‌هوک، خطاهای رخ‌داده و وضعیت ارتباط', exclusive: false },
+    { name: 'get_updates', result: 'list[Update]', bale: 'getUpdates', cat: 'updates', args: '*, offset=None, limit=None, timeout=None', desc: 'دریافت لیست آپدیت‌ها در حالت دریافت دستی و Long Polling', exclusive: false },
+    { name: 'set_webhook', result: 'bool', bale: 'setWebhook', cat: 'updates', args: 'url', desc: 'تنظیم آدرس HTTPS وب‌هوک برای ارسال آنی رویدادها', exclusive: false },
+    { name: 'delete_webhook', result: 'bool', bale: 'deleteWebhook', cat: 'updates', args: '', desc: 'حذف وب‌هوک و بازگشت به حالت Polling', exclusive: false },
+    { name: 'get_webhook_info', result: 'WebhookInfo', bale: 'getWebhookInfo', cat: 'updates', args: '', desc: 'مشاهده آدرس فعلی وب‌هوک', exclusive: false },
 
-    { name: 'upload_sticker_file', bale: 'uploadStickerFile', cat: 'stickers', args: 'user_id, sticker', desc: 'آپلود فایل استیکر روی سرور جهت ساخت استیکرست', exclusive: false },
-    { name: 'create_new_sticker_set', bale: 'createNewStickerSet', cat: 'stickers', args: 'user_id, name, title, sticker', desc: 'ساخت بسته‌ی استیکر جدید برای بازو', exclusive: false },
-    { name: 'add_sticker_to_set', bale: 'addStickerToSet', cat: 'stickers', args: 'user_id, name, sticker', desc: 'افزودن استیکر جدید به بسته‌ی موجود', exclusive: false },
+    { name: 'upload_sticker_file', result: 'File', bale: 'uploadStickerFile', cat: 'stickers', args: 'user_id, sticker', desc: 'آپلود فایل استیکر روی سرور جهت ساخت استیکرست', exclusive: false },
+    { name: 'create_new_sticker_set', result: 'bool', bale: 'createNewStickerSet', cat: 'stickers', args: 'user_id, name, title, sticker', desc: 'ساخت بسته‌ی استیکر جدید برای بازو', exclusive: false },
+    { name: 'add_sticker_to_set', result: 'bool', bale: 'addStickerToSet', cat: 'stickers', args: 'user_id, name, sticker', desc: 'افزودن استیکر جدید به بسته‌ی موجود', exclusive: false },
   ];
 
   // 2. Scroll Progress Bar & Back to Top Button
@@ -264,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tableBody.innerHTML = `
           <tr>
             <td colspan="4" style="text-align: center; padding: 32px; color: var(--text-dim);">
-              متدی با عبارت «${searchQuery}» پیدا نشد.
+              متدی پیدا نشد.
             </td>
           </tr>
         `;
@@ -276,7 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </td>
             <td>
               <code style="font-size: 0.82rem; color: var(--text-muted); direction: ltr; display: inline-block;">
-                ${item.bale}
+                <a href="https://docs.bale.ai/#${item.bale.toLowerCase()}">${item.bale}</a>
               </code>
             </td>
             <td>
@@ -287,7 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <td style="font-size: 0.88rem;">
               <div style="color: var(--text-main); margin-bottom: 4px;">${item.desc}</div>
               <div style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-dim); direction: ltr; text-align: right;">
-                ${item.name}(${item.args})
+                ${item.name}(${item.args}) → ${item.result}
               </div>
             </td>
           </tr>
@@ -303,11 +323,11 @@ document.addEventListener('DOMContentLoaded', () => {
         cardList.innerHTML = filtered.map(item => `
           <div class="method-card">
             <div class="method-card-top">
-              <span class="method-card-name">${item.name}</span>
+              <a class="method-card-name" href="https://docs.bale.ai/#${item.bale.toLowerCase()}">${item.name}</a>
               ${item.exclusive ? '<span class="method-badge bale-exclusive">⭐ اختصاصی بله</span>' : '<span class="method-badge standard">استاندارد</span>'}
             </div>
             <div class="method-card-desc">${item.desc}</div>
-            <div class="method-card-meta">${item.name}(${item.args})</div>
+            <div class="method-card-meta">${item.name}(${item.args}) → ${item.result}</div>
           </div>
         `).join('');
       }
@@ -418,7 +438,8 @@ document.addEventListener('DOMContentLoaded', () => {
     { title: 'مدیریت اعضا، گروه‌ها و کانال‌ها', href: '#chats', cat: 'مدیریت' },
     { title: 'API کسب‌وکاری برای ارسال انبوه پیام', href: '#business', cat: 'کسب‌وکار' },
     { title: 'مدیریت خطاهای هوشمند و تلاش مجدد خودکار', href: '#errors', cat: 'خطاها' },
-    { title: 'مرجع کامل تمامی ۵۶ متد کلاینت', href: '#api-reference', cat: 'مرجع API' },
+    { title: 'Router، فرمان‌ها، موضوع‌ها و کیف پول', href: '#routing', cat: 'راهنما' },
+    { title: 'مرجع کامل تمامی ۷۲ متد کلاینت', href: '#api-reference', cat: 'مرجع API' },
   ];
 
   function renderModalResults(query) {

@@ -14,6 +14,15 @@
 from __future__ import annotations
 
 from .base import BaleObject
+from .bot import (
+    BotCommand,
+    BotDescription,
+    BotName,
+    BotShortDescription,
+    ForumTopic,
+    ForumTopicCreated,
+    InputProfilePhotoStatic,
+)
 from .chat_members import (
     ChatMember,
     ChatMemberAdministrator,
@@ -67,9 +76,32 @@ from .payments import (
 )
 from .updates import CallbackQuery, Update, WebhookInfo
 from .users import Chat, ChatFullInfo, ChatPhoto, ResponseParameters, User
+from .wallet import (
+    DailyCashout,
+    Refund,
+    Settlement,
+    SettlementStatus,
+    WalletBalance,
+    WalletRecord,
+    WalletTransactions,
+)
 
 __all__ = [  # noqa: RUF022 - گروه‌بندی با کامنت‌های فارسی عمداً حفظ شده است
     "BaleObject",
+    "Refund",
+    "WalletRecord",
+    "WalletTransactions",
+    "WalletBalance",
+    "Settlement",
+    "SettlementStatus",
+    "DailyCashout",
+    "BotCommand",
+    "BotName",
+    "BotDescription",
+    "BotShortDescription",
+    "ForumTopic",
+    "ForumTopicCreated",
+    "InputProfilePhotoStatic",
     # کاربر و گفتگو
     "User",
     "Chat",

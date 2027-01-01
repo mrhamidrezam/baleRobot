@@ -74,6 +74,8 @@ class TransactionStatus(str, Enum):
     PAID = "paid"
     FAILED = "failed"
     REJECTED = "rejected"
+    PARTIALLY_REFUNDED = "partially_refunded"
+    REFUNDED = "refunded"
 
 
 class InvoiceStatus(str, Enum):

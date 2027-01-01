@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0]
+
+- Added 23 sync and async methods for private topics, profile settings, commands, stickers and wallets.
+- Added typed wallet results, threaded sends, button styles and the optional Router.
+- Fixed unpinChatMessage casing, whitespace command parsing and HTTP timeout handling.
+- Disabled automatic retries for refunds and settlements. Review payment recovery in the README.
+- Updated both READMEs and the searchable reference for 72 documented methods.
+
 ## [0.1.1] - 2026-10-19
 
 ### Fixed
@@ -43,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Markdown formatting helpers matching Bale rules (`bold`, `italic`, `link`, `inline_note`).
 - GitHub Actions workflow `publish.yml` publishing releases to PyPI via Trusted Publishing (OIDC).
 
-[Unreleased]: https://github.com/mrhamidrezam/baleRobot/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/mrhamidrezam/baleRobot/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.2.0
 [0.1.1]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.1.1
 [0.1.0]: https://github.com/mrhamidrezam/baleRobot/releases/tag/v0.1.0

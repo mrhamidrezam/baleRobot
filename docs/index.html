@@ -60,7 +60,7 @@
         <div class="brand-text">
           <div class="brand-title">
             baleRobot
-            <span class="brand-version">v0.1.0</span>
+            <span class="brand-version">v0.2.0</span>
           </div>
           <span class="brand-desc">کتابخانه پایتون برای بازوی بله</span>
         </div>
@@ -135,7 +135,7 @@
       <div class="hero-text-col">
         <div class="hero-pill">
           <span class="hero-pill-dot"></span>
-          <span>منطبق ۱۰۰٪ با مستندات رسمی بازو (docs.bale.ai)</span>
+          <span>پوشش ۷۲ متد مستند بازو (docs.bale.ai)</span>
         </div>
 
         <h1 class="hero-title">
@@ -171,7 +171,7 @@
           </a>
           <a href="#api-reference" class="btn-secondary">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            مرجع تعاملی ۵۶ متد بله
+            مرجع تعاملی ۷۲ متد بله
           </a>
         </div>
       </div>
@@ -314,9 +314,10 @@
         </a>
 
         <div class="sidebar-heading">مرجع کامل</div>
+        <a href="#routing" class="sidebar-link"><span>راهنمای نسخه ۰٫۲</span></a>
         <a href="#api-reference" class="sidebar-link">
-          <span>۱۴. مرجع تعاملی ۵۶ متد</span>
-          <span class="sidebar-badge">۵۶ متد</span>
+          <span>۱۴. مرجع تعاملی ۷۲ متد</span>
+          <span class="sidebar-badge">۷۲ متد</span>
         </a>
       </nav>
     </aside>
@@ -521,7 +522,7 @@ run_polling_sync(client, update_handler, skip_pending=True)</code></pre>
         <span class="section-tag">فصل چهارم</span>
         <h2 class="section-title">وب‌هوک با FastAPI</h2>
         <p class="section-lead">
-          برای محیط‌های ابری پربازدید، وب‌هوک با FastAPI بالاترین بازدهی را فراهم می‌سازد:
+          آدرس HTTPS را روی درگاه ۴۴۳ یا ۸۸ تنظیم کنید. برای WEBHOOK_PATH یک رشته تصادفی طولانی و محرمانه انتخاب کنید و مسیر را در لاگ‌ها ثبت نکنید. بله فقط پارامتر url را مستند کرده است.
         </p>
 
         <div class="code-container">
@@ -538,33 +539,27 @@ run_polling_sync(client, update_handler, skip_pending=True)</code></pre>
           </div>
           <div class="code-body">
             <pre><code class="language-python">from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, Header, HTTPException
+import os
+from fastapi import FastAPI, Request
 from baleRobot import AsyncBaleClient, parse_update
 
 BOT_TOKEN = "YOUR_BOT_TOKEN"
-WEBHOOK_URL = "https://yourdomain.com/webhook"
-SECRET_TOKEN = "MY_SECURE_TOKEN_XYZ"
+PATH = "/webhook/" + os.environ["WEBHOOK_PATH"]
+WEBHOOK_URL = "https://yourdomain.com" + PATH
 
 client = AsyncBaleClient(BOT_TOKEN)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # ثبت آدرس وب‌هوک در بله هنگام شروع به کار سرور
-    await client.set_webhook(WEBHOOK_URL, secret_token=SECRET_TOKEN)
+    await client.set_webhook(WEBHOOK_URL)
     yield
     await client.aclose()
 
 app = FastAPI(lifespan=lifespan)
 
-@app.post("/webhook")
-async def handle_bale_webhook(
-    request: Request,
-    x_bale_bot_api_secret_token: str | None = Header(None),
-):
-    # بررسی صحت سکرت توکن
-    if x_bale_bot_api_secret_token != SECRET_TOKEN:
-        raise HTTPException(status_code=403, detail="Forbidden")
-
+@app.post(PATH)
+async def handle_bale_webhook(request: Request):
     data = await request.json()
     update = parse_update(data)
     
@@ -950,11 +945,46 @@ except baleRobot.NetworkError:
       </section>
 
       <!-- 14. Interactive API Reference -->
+      <section class="doc-section" id="routing">
+        <h2 class="section-title">فرمان‌ها و پاسخ در همان موضوع</h2>
+        <p class="section-lead">توکن را در متغیر محیطی <code>BALE_TOKEN</code> بگذارید. اولین مسیر منطبق اجرا می‌شود. مسیرهای عمومی را بعد از فرمان‌ها ثبت کنید. برای وب‌هوک از <code>await router(parse_update(data))</code> و برای اجرای همگام از <code>run_polling_sync(bot, router.dispatch_sync)</code> استفاده کنید.</p>
+        <div class="code-container">
+          <div class="code-header"><span class="code-title">router_bot.py</span><button class="copy-code-btn">کپی</button></div>
+          <div class="code-body"><pre><code class="language-python">import asyncio
+import os
+
+from baleRobot import AsyncBaleClient, Router, Update, run_polling
+
+
+async def main() -&gt; None:
+    async with AsyncBaleClient(os.environ["BALE_TOKEN"]) as bot:
+        router = Router(username=(await bot.get_me()).username)
+
+        @router.command("start")
+        async def start(update: Update) -&gt; None:
+            msg = update.message
+            if msg and msg.chat:
+                await bot.send_message(
+                    msg.chat.id, "سلام!", message_thread_id=msg.message_thread_id
+                )
+
+        await run_polling(bot, router)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+</code></pre></div>
+        </div>
+        <h3>تنظیمات بازو و دکمه‌ها</h3>
+        <p class="section-lead">برای نمایش فرمان در منو، <code>from baleRobot import BotCommand</code> و سپس <code>await bot.set_my_commands([BotCommand("start", "شروع")])</code> را یک بار اجرا کنید. این کار کل فهرست را جایگزین می‌کند. موضوع‌ها فقط در گفتگوی خصوصی و پس از فعال‌سازی با <code>set_my_settings(has_topics_enabled=True)</code> قابل ساخت هستند. برای دکمه‌ها از <code>style="success"</code>، <code>"primary"</code> یا <code>"danger"</code> و برای غیرفعال کردن دکمه شیشه‌ای از <code>disabled={}</code> استفاده کنید.</p>
+        <h3>گردش حساب، برگشت وجه و تسویه</h3>
+        <p class="section-lead">مبالغ ریالی‌اند. زمان شروع و پایان گردش حساب را با هم و به میلی‌ثانیه بفرستید. در <code>refund_transaction</code> حذف مبلغ یا صفر به معنای برگشت کامل است. برای برگشت جزئی حداقل ۱۰۰۰ ریال تعیین کنید. در صورت قطع ارتباط ابتدا <code>inquire_transaction</code> را بررسی کنید. برای تسویه، UUID را پیش از ارسال ذخیره کنید و با همان شناسه از <code>inquire_settlement</code> وضعیت را بگیرید. ثبت درخواست به معنای واریز قطعی نیست. فعال کردن تسویه روزانه روی کل کیف پول اثر دارد.</p>
+      </section>
       <section class="doc-section" id="api-reference">
         <span class="section-tag">فصل چهاردهم</span>
-        <h2 class="section-title">مرجع تعاملی ۵۶ متد کلاینت بله</h2>
+        <h2 class="section-title">مرجع تعاملی ۷۲ متد کلاینت بله</h2>
         <p class="section-lead">
-          فیلتر و جستجوی آنی در تمامی متدهای رسمی پیاده‌سازی شده در <code>baleRobot</code>:
+          مرجع <a href="https://docs.bale.ai/">API بازو</a> برای هر دو کلاینت. دو تابع کمکی <code>file_url</code> و <code>download_file</code> و متد قدیمی <code>set_chat_photo</code> جدا از این فهرست هستند.
         </p>
 
         <!-- API Explorer Filter Header -->
@@ -964,12 +994,14 @@ except baleRobot.NetworkError:
               <button class="filter-chip active" data-cat="all">همه متدها</button>
               <button class="filter-chip" data-cat="exclusive">⭐ اختصاصی بله</button>
               <button class="filter-chip" data-cat="messages">💬 پیام‌ها</button>
+              <button class="filter-chip" data-cat="bot">تنظیمات و فرمان‌ها</button>
+              <button class="filter-chip" data-cat="stickers">استیکرها</button>
               <button class="filter-chip" data-cat="media">🖼️ رسانه‌ها</button>
               <button class="filter-chip" data-cat="chat">👥 گفتگو و اعضا</button>
               <button class="filter-chip" data-cat="payments">💳 پرداخت و کیف‌پول</button>
               <button class="filter-chip" data-cat="updates">🔄 وب‌هوک و آپدیت</button>
             </div>
-            <div class="api-count-indicator" id="apiCountIndicator">نمایش ۵۶ متد</div>
+            <div class="api-count-indicator" id="apiCountIndicator">نمایش ۷۲ متد</div>
           </div>
 
           <input type="text" class="api-search-input" id="apiSearchInput" placeholder="جستجوی متد، پارامتر یا عملکرد... (مثلاً: inquire, sendPhoto, askReview, webhook)">
