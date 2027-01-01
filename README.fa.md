@@ -28,6 +28,37 @@ python -m pip install baleRobot
 
 > نیازمند پایتون ۳.۱۰ به بالا و کتابخانه `httpx` است.
 
+## انتخاب موتور اتصال در ۰٫۴٫۰
+
+نصب عادی از HTTPX استفاده می‌کند. برای استفاده از اتصال‌های aiohttp دستور زیر را اجرا کنید. نصب افزونه به‌تنهایی تنظیم پیش‌فرض را تغییر نمی‌دهد.
+
+```bash
+python -m pip install -U "baleRobot[aiohttp]"
+```
+
+```python
+import asyncio
+import os
+
+from baleRobot import AsyncBaleClient
+
+
+async def main() -> None:
+    async with AsyncBaleClient(os.environ["BALE_TOKEN"], backend="aiohttp") as client:
+        me = await client.get_me()
+        print(me.username)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+پارامتر `backend="aiohttp"` برای Bot، هر دو کلاینت بازو و هر دو کلاینت سفیر است. HTTPX همچنان برای ساخت درخواست و خواندن پاسخ نصب می‌شود. از یک کلاینت برای کل برنامه استفاده کنید و این گزینه را با `transport` یا `httpx_client` ترکیب نکنید.
+
+[مقایسهٔ چهار کتابخانه](https://mrhamidrezam.github.io/baleRobot/comparison.html) · [قالب‌بندی بله](https://docs.bale.ai/markdown-formatting)
+
+در ۰٫۴٫۰، `bold` و `italic` دیگر فاصلهٔ اضافه تولید نمی‌کنند. فاصلهٔ بین کلمات را در متن خودتان قرار دهید.
+
 ## ساخت اولین بازو با نسخهٔ ۰٫۳
 
 توکن بازو را در متغیر محیطی `BALE_TOKEN` تنظیم کنید. کد زیر را در `hello.py` ذخیره کنید، با `python hello.py` اجرا کنید و برای بازو `/start` بفرستید. اگر وب‌هوک فعال است، ابتدا روش دریافت پیام را انتخاب کنید. وب‌هوک و polling را برای یک توکن هم‌زمان اجرا نکنید.

@@ -65,6 +65,8 @@ class WebAppInitData(BaleObject):
     auth_date: int | None = None
     hash: str | None = None
     start_param: str | None = None
+    chat_type: str | None = None
+    chat_instance: str | None = None
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any] | None) -> WebAppInitData:

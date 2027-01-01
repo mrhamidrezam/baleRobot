@@ -55,7 +55,7 @@
   --radius-md: 14px;
   --radius-lg: 20px;
   --radius-xl: 28px;
-  --transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition: color 140ms, background-color 140ms, border-color 140ms;
 }
 
 /* ==========================================================================
@@ -71,7 +71,7 @@ html {
   font-family: var(--font-fa);
   background-color: var(--bg-page);
   color: var(--text-main);
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   scroll-padding-top: calc(var(--nav-h) + 20px);
   direction: rtl;
   text-align: right;
@@ -150,7 +150,7 @@ img, svg {
   z-index: 1001;
   transform-origin: 0% 50%;
   transform: scaleX(0);
-  transition: transform 0.08s linear;
+  will-change: transform;
 }
 
 /* ==========================================================================
@@ -161,9 +161,7 @@ img, svg {
   top: 0;
   z-index: 100;
   height: var(--nav-h);
-  background: var(--bg-navbar);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: var(--bg-page);
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
@@ -655,7 +653,6 @@ img, svg {
   position: absolute;
   inset: 0;
   background: rgba(4, 7, 12, 0.88);
-  backdrop-filter: blur(8px);
   border-radius: 14px;
   display: flex;
   flex-direction: column;
@@ -842,7 +839,7 @@ img, svg {
    ========================================================================== */
 .doc-section {
   margin-bottom: 72px;
-  scroll-margin-top: calc(var(--nav-h) + 24px);
+  scroll-margin-top: 6px;
 }
 
 .section-tag {
@@ -1147,6 +1144,8 @@ strong {
 
 .methods-table {
   width: 100%;
+  table-layout: fixed;
+  overflow-wrap: anywhere;
   border-collapse: collapse;
   text-align: right;
   font-size: 0.92rem;
@@ -1202,59 +1201,53 @@ strong {
   color: var(--text-muted);
 }
 
-/* Mobile Methods Card List (Only shown on small screens) */
-.methods-card-list {
-  display: none;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.method-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-md);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: var(--transition);
-}
-.method-card:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--border-glow);
-}
-
-.method-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.method-card-name {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 1rem;
-  color: var(--bale-cyan);
-  direction: ltr;
-}
-
-.method-card-desc {
-  font-size: 0.88rem;
-  color: var(--text-main);
-  line-height: 1.6;
-}
-
-.method-card-meta {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+.method-signature {
+  font: .8rem/1.65 var(--font-mono);
   color: var(--text-dim);
-  background: var(--bg-input);
-  padding: 6px 10px;
-  border-radius: var(--radius-xs);
-  direction: ltr;
+  margin-top: 8px;
   text-align: left;
-  overflow-x: auto;
+}
+.method-link { direction: ltr; text-align: left; font: .8rem var(--font-mono); }
+.methods-table td, .methods-table th { padding: 14px 12px; }
+.methods-table code, :not(pre) > code { max-width: 100%; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+#noMethods { padding: 18px; text-align: center; }
+.code-header-left, .code-tabs { min-width: 0; flex-wrap: wrap; }
+.code-title, .search-result-item, .code-tab-btn { overflow-wrap: anywhere; }
+.modal-search-input { min-width: 0; }
+.search-modal-window { max-height: 100%; }
+.search-result-item { flex-shrink: 0; gap: 12px; }
+.search-result-item > div { min-width: 0; }
+.search-result-item .result-title { direction: ltr; unicode-bidi: isolate; }
+.search-modal-backdrop { padding-top: min(8vh,64px); }
+@media (max-width: 1200px) {
+  .methods-table-wrap { border: none; background: transparent; overflow: visible; }
+  .methods-table, .methods-table tbody { display: block; }
+  .methods-table thead { display: none; }
+  .methods-table tr {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    border: 1px solid var(--border-card);
+    border-radius: 12px;
+    background: var(--bg-card);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .methods-table td { min-width: 0; padding: 4px; border: 0; }
+  .method-name-cell { grid-column: 1; grid-row: 1; }
+  .method-type { grid-column: 2; grid-row: 1; }
+  .method-link, .method-details { grid-column: 1/-1; }
+  .method-signature { background: var(--bg-code); padding: 10px; border-radius: 6px; }
+}
+@media (max-width: 600px) {
+  .window-dots { display: none; }
+  .api-explorer-header { padding: 12px; }
+  .code-header { gap: 8px; padding: 10px; }
+  .code-tab-btn { padding: 6px; font-size: .73rem; }
+  .doc-section { margin-bottom: 42px; }
+  .modal-search-input-wrap { padding: 10px; }
+  .modal-footer { flex-wrap: wrap; gap: 4px; }
+  .search-result-item { align-items: flex-start; flex-direction: column; gap: 3px; }
 }
 
 /* ==========================================================================
@@ -1295,8 +1288,6 @@ strong {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   z-index: 101;
   opacity: 0;
   pointer-events: none;
@@ -1328,8 +1319,6 @@ strong {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   z-index: 1000;
   display: flex;
   align-items: flex-start;
@@ -1574,13 +1563,6 @@ strong {
     display: none;
   }
 
-  /* Methods Table transformation to Cards on small devices */
-  .methods-table-wrap {
-    display: none;
-  }
-  .methods-card-list {
-    display: flex;
-  }
 }
 
 @media (max-width: 760px) {

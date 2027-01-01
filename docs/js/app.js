@@ -90,25 +90,50 @@ document.addEventListener('DOMContentLoaded', () => {
   const progressBar = document.getElementById('scrollProgressBar');
   const backToTopBtn = document.getElementById('backToTopBtn');
 
-  window.addEventListener('scroll', () => {
-    const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = totalHeight > 0 ? (window.scrollY / totalHeight) : 0;
-    if (progressBar) {
-      progressBar.style.transform = `scaleX(${progress})`;
+  // Activate sections from cached document positions. Only resize/layout changes
+  // invalidate the cache; a scroll frame never measures every section.
+  const sections = [...document.querySelectorAll('.doc-section')];
+  let offsets = [], range = 1, scheduled = false, previous = null;
+  function paintScroll() {
+    scheduled = false;
+    const y = window.scrollY;
+    progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, y / range))})`;
+    backToTopBtn.classList.toggle('visible', y > 350);
+    let active = '';
+    for (const [top, id] of offsets) {
+      if (top > y + 130) break;
+      active = id;
     }
-
-    if (backToTopBtn) {
-      if (window.scrollY > 350) {
-        backToTopBtn.classList.add('visible');
-      } else {
-        backToTopBtn.classList.remove('visible');
-      }
+    if (active === previous) return;
+    previous = active;
+    sidebarLinks.forEach(link => {
+      const current = link.hash === '#' + active;
+      link.classList.toggle('active', current);
+      if (current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  function scheduleScroll() {
+    if (!scheduled) {
+      scheduled = true;
+      requestAnimationFrame(paintScroll);
     }
-  });
+  }
+  function measurePage() {
+    const y = window.scrollY;
+    offsets = sections.map(el => [el.getBoundingClientRect().top + y, el.id]);
+    range = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    scheduleScroll();
+  }
+  window.addEventListener('scroll', scheduleScroll, {passive: true});
+  window.addEventListener('resize', measurePage);
+  const sizes = new ResizeObserver(measurePage);
+  sizes.observe(document.body);
+  sections.forEach(section => sizes.observe(section));
 
   if (backToTopBtn) {
     backToTopBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     });
   }
 
@@ -125,6 +150,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 4. Global Copy To Clipboard
   function copyText(text, btnElement, successMsg = 'کپی شد!') {
+    if (!navigator.clipboard) return showToast('کپی خودکار ممکن نیست. متن را انتخاب کنید.');
+    if (btnElement?.classList.contains('copied')) return;
     navigator.clipboard.writeText(text).then(() => {
       showToast(successMsg);
       if (btnElement) {
@@ -139,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
           btnElement.classList.remove('copied');
         }, 1800);
       }
-    });
+    }).catch(() => showToast('مرورگر اجازهٔ کپی نداد.'));
   }
 
   const copyInstallBtn = document.getElementById('copyInstallBtn');
@@ -160,11 +187,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 5. Code Mode Switcher (Sync / Async)
-  let currentMode = localStorage.getItem('baleRobot_code_mode') || 'async';
+  let currentMode = 'async';
+  try {
+    if (localStorage.getItem('baleRobot_code_mode') === 'sync') currentMode = 'sync';
+  } catch { /* Storage is optional. */ }
 
   function applyCodeMode(mode) {
     currentMode = mode;
-    localStorage.setItem('baleRobot_code_mode', mode);
+    try { localStorage.setItem('baleRobot_code_mode', mode); } catch { /* Private mode. */ }
 
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.mode === mode);
@@ -251,7 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 7. Methods Reference Table (Desktop) & Card List (Mobile)
   const tableBody = document.getElementById('methodsTableBody');
-  const cardList = document.getElementById('methodsCardList');
+
   const countIndicator = document.getElementById('apiCountIndicator');
   const apiSearchInput = document.getElementById('apiSearchInput');
   const filterChips = document.querySelectorAll('.filter-chip');
@@ -259,99 +289,47 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeCategory = 'all';
   let searchQuery = '';
 
+  const normalize = value => value.toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').trim();
+  const entries = API_METHODS.map(item => ({
+    ...item, keywords: normalize([item.name, item.bale, item.desc, item.args, item.result].join(' '))
+  }));
+  // A single table changes layout via CSS. Filtering preserves nodes and links.
+  tableBody.innerHTML = entries.map(item => `
+    <tr>
+      <td class="method-name-cell"><code>${item.name}</code></td>
+      <td class="method-link"><a href="https://docs.bale.ai/#${item.bale.toLowerCase()}">${item.bale}</a></td>
+      <td class="method-type"><span class="method-badge ${item.exclusive ? 'bale-exclusive' : 'standard'}">${item.exclusive ? 'اختصاصی بله' : 'استاندارد'}</span></td>
+      <td class="method-details">${item.desc}<div class="method-signature" dir="ltr">${item.name}(${item.args}) → ${item.result}</div></td>
+    </tr>`).join('');
+  const rows = [...tableBody.rows];
   function renderMethods() {
-    const filtered = API_METHODS.filter(item => {
-      const matchCat = (activeCategory === 'all') ||
-        (activeCategory === 'exclusive' && item.exclusive) ||
-        (item.cat === activeCategory);
-
-      const q = searchQuery.toLowerCase().trim();
-      const matchSearch = !q ||
-        item.name.toLowerCase().includes(q) ||
-        item.bale.toLowerCase().includes(q) ||
-        item.desc.toLowerCase().includes(q) ||
-        item.args.toLowerCase().includes(q);
-
-      return matchCat && matchSearch;
+    const q = normalize(searchQuery);
+    let count = 0;
+    entries.forEach((item, index) => {
+      const category = activeCategory === 'all' || item.cat === activeCategory ||
+        (activeCategory === 'exclusive' && item.exclusive);
+      const show = category && item.keywords.includes(q);
+      if (show) count++;
+      if (rows[index].hidden === show) rows[index].hidden = !show;
     });
-
-    if (countIndicator) {
-      countIndicator.textContent = `نمایش ${filtered.length} از ${API_METHODS.length} متد`;
-    }
-
-    // 7A. Render Desktop Table
-    if (tableBody) {
-      if (filtered.length === 0) {
-        tableBody.innerHTML = `
-          <tr>
-            <td colspan="4" style="text-align: center; padding: 32px; color: var(--text-dim);">
-              متدی پیدا نشد.
-            </td>
-          </tr>
-        `;
-      } else {
-        tableBody.innerHTML = filtered.map(item => `
-          <tr>
-            <td class="method-name-cell">
-              <code>${item.name}</code>
-            </td>
-            <td>
-              <code style="font-size: 0.82rem; color: var(--text-muted); direction: ltr; display: inline-block;">
-                <a href="https://docs.bale.ai/#${item.bale.toLowerCase()}">${item.bale}</a>
-              </code>
-            </td>
-            <td>
-              ${item.exclusive ? 
-                '<span class="method-badge bale-exclusive">اختصاصی بله</span>' :
-                '<span class="method-badge standard">استاندارد</span>'}
-            </td>
-            <td style="font-size: 0.88rem;">
-              <div style="color: var(--text-main); margin-bottom: 4px;">${item.desc}</div>
-              <div style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-dim); direction: ltr; text-align: right;">
-                ${item.name}(${item.args}) → ${item.result}
-              </div>
-            </td>
-          </tr>
-        `).join('');
-      }
-    }
-
-    // 7B. Render Mobile Cards
-    if (cardList) {
-      if (filtered.length === 0) {
-        cardList.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-dim);">متدی پیدا نشد.</div>`;
-      } else {
-        cardList.innerHTML = filtered.map(item => `
-          <div class="method-card">
-            <div class="method-card-top">
-              <a class="method-card-name" href="https://docs.bale.ai/#${item.bale.toLowerCase()}">${item.name}</a>
-              ${item.exclusive ? '<span class="method-badge bale-exclusive">اختصاصی بله</span>' :'<span class="method-badge standard">استاندارد</span>'}
-            </div>
-            <div class="method-card-desc">${item.desc}</div>
-            <div class="method-card-meta">${item.name}(${item.args}) → ${item.result}</div>
-          </div>
-        `).join('');
-      }
-    }
+    countIndicator.textContent = `نمایش ${count} از ${entries.length} متد`;
+    document.getElementById('noMethods').hidden = count !== 0;
   }
-
-  filterChips.forEach(chip => {
-    chip.addEventListener('click', () => {
-      filterChips.forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      activeCategory = chip.dataset.cat;
-      renderMethods();
+  function selectCategory(category) {
+    activeCategory = category;
+    filterChips.forEach(c => {
+      const isActive = c.dataset.cat === category;
+      c.classList.toggle('active', isActive);
+      c.setAttribute('aria-pressed', String(isActive));
     });
+    renderMethods();
+  }
+  filterChips.forEach(chip => chip.addEventListener('click', () => selectCategory(chip.dataset.cat)));
+  apiSearchInput.addEventListener('input', () => {
+    searchQuery = apiSearchInput.value;
+    renderMethods();
   });
-
-  if (apiSearchInput) {
-    apiSearchInput.addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      renderMethods();
-    });
-  }
-
-  renderMethods();
+  selectCategory('all');
 
   // 8. Mobile Sidebar Open / Close & Backdrop
   const mobileToggle = document.getElementById('mobileMenuToggle');
@@ -360,18 +338,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const sidebarCloseBtn = document.getElementById('mobileSidebarCloseBtn');
   const sidebarLinks = document.querySelectorAll('.sidebar-link');
 
+  const narrow = matchMedia('(max-width: 1024px)');
   function openMobileMenu() {
+    sidebar.inert = false;
+    mobileToggle.setAttribute('aria-expanded', 'true');
+    sidebarCloseBtn.focus({preventScroll: true});
     if (sidebar) sidebar.classList.add('mobile-open');
     if (sidebarBackdrop) sidebarBackdrop.classList.add('active');
     document.body.style.overflow = 'hidden';
   }
 
   function closeMobileMenu() {
+    sidebar.inert = narrow.matches;
+    mobileToggle.setAttribute('aria-expanded', 'false');
     if (sidebar) sidebar.classList.remove('mobile-open');
     if (sidebarBackdrop) sidebarBackdrop.classList.remove('active');
     document.body.style.overflow = '';
   }
 
+  narrow.addEventListener('change', closeMobileMenu);
+  closeMobileMenu();
   if (mobileToggle) mobileToggle.addEventListener('click', openMobileMenu);
   if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeMobileMenu);
   if (sidebarCloseBtn) sidebarCloseBtn.addEventListener('click', closeMobileMenu);
@@ -390,7 +376,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalSearchInput = document.getElementById('modalSearchInput');
   const modalSearchResults = document.getElementById('modalSearchResults');
 
+  let selected = -1;
+  let previousFocus;
   function openModal() {
+    if (searchModal.classList.contains('open')) return;
+    previousFocus = document.activeElement;
+    if (sidebar.classList.contains('mobile-open')) closeMobileMenu();
+    searchModal.inert = false;
     if (!searchModal) return;
     searchModal.classList.add('open');
     if (modalSearchInput) {
@@ -403,6 +395,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function closeModal() {
     if (!searchModal) return;
     searchModal.classList.remove('open');
+    searchModal.inert = true;
+    previousFocus?.focus({preventScroll:true});
   }
 
   if (openSearchBtn) openSearchBtn.addEventListener('click', openModal);
@@ -414,6 +408,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   document.addEventListener('keydown', (e) => {
+    if (searchModal.classList.contains('open') && ['ArrowDown','ArrowUp','Enter','Tab'].includes(e.key)) {
+      e.preventDefault();
+      const items = [...modalSearchResults.querySelectorAll('.search-result-item')];
+      if (!items.length) return;
+      if (e.key === 'Enter') return items[Math.max(selected, 0)].click();
+      const backwards = e.key === 'ArrowUp' || e.shiftKey;
+      selected = selected < 0 ? (backwards ? items.length - 1 : 0) :
+        (selected + (backwards ? -1 : 1) + items.length) % items.length;
+      items.forEach((el,i) => el.classList.toggle('focused', i === selected));
+      items[selected].scrollIntoView({block:'nearest',behavior:'instant'});
+      return;
+    }
+    if (e.key === 'Escape' && sidebar.classList.contains('mobile-open')) {
+      closeMobileMenu();
+      mobileToggle.focus();
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
       e.preventDefault();
       openModal();
@@ -426,6 +437,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const DOC_SECTIONS = [
+    { title: 'مقایسهٔ baleRobot، Bauson، Balethon و Baleropy', href: 'comparison.html', cat: 'مقایسه' },
+    { title: 'انتخاب موتور HTTPX و aiohttp', href: '#backend', cat: 'اتصال' },
     { title: 'نصب و راه‌اندازی کتابخانه', href: '#installation', cat: 'راهنما' },
     { title: 'شروع سریع همگام و ناهمگام (Quickstart)', href: '#quickstart', cat: 'شروع' },
     { title: 'دریافت آپدیت‌ها با Long Polling', href: '#long-polling', cat: 'دریافت' },
@@ -446,14 +459,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderModalResults(query) {
     if (!modalSearchResults) return;
-    const q = query.toLowerCase().trim();
+    selected = -1;
+    const q = normalize(query);
 
     const matchedSections = DOC_SECTIONS.filter(s => !q || s.title.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q));
-    const matchedMethods = API_METHODS.filter(m => !q || m.name.toLowerCase().includes(q) || m.bale.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q));
+    const matchedMethods = entries.filter(m => !q || m.keywords.includes(q))
+      .sort((a,b) => Number(b.name === q || b.bale.toLowerCase() === q) -
+                     Number(a.name === q || a.bale.toLowerCase() === q));
 
     let html = '';
+    const exact = matchedMethods.some(m => m.name === q || m.bale.toLowerCase() === q);
 
-    if (matchedSections.length > 0) {
+    if (!exact && matchedSections.length > 0) {
       html += '<div style="font-size:0.75rem; color:var(--text-dim); padding:6px 10px; font-weight:700;">بخش‌های مستندات</div>';
       html += matchedSections.slice(0, 5).map(s => `
         <div class="search-result-item" data-href="${s.href}">
@@ -487,11 +504,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const href = item.dataset.href;
         const method = item.dataset.method;
         closeModal();
-        if (href) window.location.hash = href;
+
         if (method && apiSearchInput) {
           apiSearchInput.value = method;
           searchQuery = method;
-          renderMethods();
+          selectCategory('all');
+        }
+        if (href === 'comparison.html') return window.location.assign(href);
+        if (href) {
+          window.location.hash = href;
+          document.querySelector(href)?.scrollIntoView({behavior: 'instant'});
         }
       });
     });
@@ -501,26 +523,17 @@ document.addEventListener('DOMContentLoaded', () => {
     modalSearchInput.addEventListener('input', (e) => renderModalResults(e.target.value));
   }
 
-  // 10. Sidebar ScrollSpy
-  const sections = document.querySelectorAll('.doc-section');
-  window.addEventListener('scroll', () => {
-    let currentId = '';
-    const scrollPos = window.scrollY + 130;
-
-    sections.forEach(section => {
-      const top = section.offsetTop;
-      const height = section.offsetHeight;
-      if (scrollPos >= top && scrollPos < top + height) {
-        currentId = section.getAttribute('id');
+  measurePage();
+  if (window.Prism) {
+    const highlight = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        highlight.unobserve(entry.target);
+        Prism.highlightElement(entry.target);
       }
-    });
-
-    if (currentId) {
-      sidebarLinks.forEach(link => {
-        link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
-      });
-    }
-  });
+    }, {rootMargin: '320px'});
+    document.querySelectorAll('pre code[class*="language-"]').forEach(el => highlight.observe(el));
+  }
 
   const sidebarSearchInput = document.getElementById('sidebarSearchInput');
   if (sidebarSearchInput) {

@@ -45,6 +45,37 @@ python -m pip install baleRobot
 
 Requires Python 3.10+ and [`httpx`](https://www.python-httpx.org/).
 
+## Optional aiohttp transport in 0.4.0
+
+The default remains HTTPX. Install the extra and select the backend explicitly.
+
+```bash
+python -m pip install -U "baleRobot[aiohttp]"
+```
+
+```python
+import asyncio
+import os
+
+from baleRobot import AsyncBaleClient
+
+
+async def main() -> None:
+    async with AsyncBaleClient(os.environ["BALE_TOKEN"], backend="aiohttp") as client:
+        me = await client.get_me()
+        print(me.username)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+Pass `backend="aiohttp"` to Bot, BaleClient, AsyncBaleClient, SafirClient or AsyncSafirClient. HTTPX still handles request construction and response parsing. Reuse a client for connection pooling. Do not combine this option with `transport` or `httpx_client`. The aiohttp backend maps connect, pool and read timeouts. It has no separate HTTPX write timeout.
+
+[Four-library comparison](https://mrhamidrezam.github.io/baleRobot/comparison.html) · [Bale formatting rules](https://docs.bale.ai/markdown-formatting)
+
+Migration from 0.3 — `bold` and `italic` no longer insert extra spaces. Add any word separators in your own string.
+
 ## Your first bot
 
 Set the environment variable `BALE_TOKEN`, save this as `hello.py`, run `python hello.py` and send `/start` in Bale. Use one update source per token. Disable any existing webhook before polling.

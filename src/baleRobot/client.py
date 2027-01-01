@@ -43,6 +43,7 @@ from uuid import UUID
 import httpx
 
 from ._serializers import build_url, dump_params
+from ._transport import Backend, select_transport
 from ._version import __version__
 from .builders import split_text
 from .context import Context
@@ -123,6 +124,7 @@ class AsyncBaleClient:
         max_retry_delay: سقف مکث بین تلاش‌ها بر حسب ثانیه.
         headers: هدرهای دلخواه HTTP.
         transport: ترنسپورت httpx سفارشی (برای تست با ``httpx.MockTransport``).
+        backend: انتخاب موتور اتصال، ``httpx`` یا ``aiohttp`` با نصب افزونه.
         httpx_client: یک شیء ``httpx.AsyncClient`` آماده؛ در صورت استفاده،
             مدیریت عمر آن بر عهده‌ی شماست.
     """
@@ -144,6 +146,7 @@ class AsyncBaleClient:
         retry_backoff: float = 1.0,
         max_retry_delay: float = 60.0,
         headers: Mapping[str, str] | None = None,
+        backend: Backend = "httpx",
         transport: httpx.AsyncBaseTransport | None = None,
         httpx_client: httpx.AsyncClient | None = None,
     ) -> None:
@@ -171,6 +174,7 @@ class AsyncBaleClient:
         if headers:
             default_headers.update(headers)
 
+        transport = select_transport(backend, transport, httpx_client)
         self._owns_client = httpx_client is None
         self._http = httpx_client or httpx.AsyncClient(
             headers=default_headers,
