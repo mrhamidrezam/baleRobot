@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from .base import BaleObject
+from .bot import ForumTopicCreated
 from .files import Animation, Audio, Document, PhotoSize, Sticker, Video, Voice
 from .keyboards import InlineKeyboardMarkup
 from .payments import Invoice, SuccessfulPayment
@@ -115,6 +116,8 @@ class Message(BaleObject):
     successful_payment: SuccessfulPayment | None = None
     web_app_data: WebAppData | None = None
     reply_markup: InlineKeyboardMarkup | None = None
+    message_thread_id: int | None = None
+    forum_topic_created: ForumTopicCreated | None = None
 
     @property
     def chat_id(self) -> int | None:
@@ -134,7 +137,7 @@ class Message(BaleObject):
     @property
     def command(self) -> str | None:
         """دستورِ پیام بدون «/» و بدون پارامترها؛ مثلاً ``start``."""
-        if not self.text:
+        if not self.text or not self.text.strip():
             return None
         first = self.text.strip().split(maxsplit=1)[0]
         if not first.startswith("/"):
@@ -166,6 +169,7 @@ class Message(BaleObject):
             "invoice",
             "web_app_data",
             "successful_payment",
+            "forum_topic_created",
         ):
             if getattr(self, name, None) is not None:
                 return name

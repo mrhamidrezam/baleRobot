@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from typing import Any, BinaryIO, Union
+from typing import Any, BinaryIO
 
 from .._serializers import Upload, _guess_type
 from .base import BaleObject
@@ -32,8 +32,6 @@ __all__ = [
     "InputMediaVideo",
     "InputSticker",
 ]
-
-FileSource = Union[str, bytes, bytearray, os.PathLike[str], BinaryIO, "InputFile"]
 
 
 class InputFile:
@@ -119,6 +117,9 @@ class InputFile:
 
     def __len__(self) -> int:
         return len(self.content)
+
+
+FileSource = str | bytes | bytearray | os.PathLike[str] | BinaryIO | InputFile
 
 
 @dataclass

@@ -19,7 +19,7 @@
 نکته‌های مهم:
 
 * همه‌ی متدها پارامتر اختیاری ``**kwargs`` دارند تا پارامترهای تکمیلی/جدید API
-  بازو (مثل ``parse_mode`` یا ``allowed_updates``) نیز قابل ارسال باشند.
+  بازو نیز قابل ارسال باشند.
 * فایل‌ها می‌توانند ``file_id`` (رشته)، URL (رشته)، :class:`pathlib.Path`،
   ``bytes`` یا :class:`~baleRobot.types.input.InputFile` باشند.
 * محدودیت نرخ ارسال (429) به صورت شفاف به خطای :class:`~baleRobot.errors.TooManyRequests`
@@ -33,6 +33,7 @@ import asyncio
 import json
 from collections.abc import Mapping, Sequence
 from typing import Any
+from uuid import UUID
 
 import httpx
 
@@ -46,12 +47,18 @@ from .errors import (
     TooManyRequests,
     build_api_error,
 )
+from .types.bot import (
+    BotCommand,
+    BotDescription,
+    BotName,
+    BotShortDescription,
+    ForumTopic,
+    InputProfilePhotoStatic,
+)
 from .types.chat_members import ChatMember
 from .types.files import File
 from .types.input import (
-    InputMediaAnimation,
-    InputMediaAudio,
-    InputMediaDocument,
+    FileSource,
     InputMediaPhoto,
     InputMediaVideo,
     InputSticker,
@@ -65,15 +72,21 @@ from .types.messages import Message, MessageId
 from .types.payments import LabeledPrice, Transaction
 from .types.updates import Update, WebhookInfo
 from .types.users import ChatFullInfo, ResponseParameters, User
+from .types.wallet import (
+    DailyCashout,
+    Refund,
+    Settlement,
+    SettlementStatus,
+    WalletBalance,
+    WalletTransactions,
+)
 
 __all__ = ["AsyncBaleClient"]
 
 #: آدرس پایه‌ی API بازو
 DEFAULT_BASE_URL = "https://tapi.bale.ai"
 
-InputMedia = (
-    InputMediaPhoto | InputMediaVideo | InputMediaAnimation | InputMediaAudio | InputMediaDocument
-)
+InputMedia = InputMediaPhoto | InputMediaVideo
 ReplyMarkup = InlineKeyboardMarkup | ReplyKeyboardMarkup | ReplyKeyboardRemove | dict | list
 
 
@@ -195,6 +208,8 @@ class AsyncBaleClient:
         باشد، به صورت ``multipart/form-data`` (و برای فایل‌های توکار با
         ``attach://``) ارسال می‌گردد.
         """
+        if _request_timeout is None:
+            _request_timeout = self._http.timeout
         url = self._url(method)
         data, uploads = dump_params(params)
 
@@ -229,7 +244,11 @@ class AsyncBaleClient:
             except httpx.HTTPError as exc:
                 error = NetworkError(f"خطای شبکه در درخواست {method}: {exc}")
 
-            if self._can_retry(attempt) and self._is_retryable(error):
+            if (
+                method not in {"settlement", "refundTransaction", "refundStarPayment"}
+                and self._can_retry(attempt)
+                and self._is_retryable(error)
+            ):
                 await asyncio.sleep(self._retry_delay(attempt, retry_after))
                 attempt += 1
                 continue
@@ -328,7 +347,9 @@ class AsyncBaleClient:
             raise NetworkError("سرور file_path برنگرداند؛ امکان دانلود وجود ندارد")
         url = self.file_url(info.file_path)
         try:
-            response = await self._http.get(url, timeout=timeout)
+            response = await self._http.get(
+                url, timeout=self._http.timeout if timeout is None else timeout
+            )
             response.raise_for_status()
         except httpx.TimeoutException as exc:
             raise TimedOut(f"مهلت دانلود فایل به پایان رسید: {exc}") from exc
@@ -349,6 +370,94 @@ class AsyncBaleClient:
         result = await self._request("getMe", **kwargs)
         return User.from_dict(result)
 
+    async def set_my_commands(
+        self, commands: Sequence[BotCommand | dict[str, Any]], **kwargs: Any
+    ) -> bool:
+        """جایگزینی فهرست فرمان‌ها برای همه کاربران (``setMyCommands``)."""
+        commands = [c if isinstance(c, BotCommand) else BotCommand.from_dict(c) for c in commands]
+        result = await self._request("setMyCommands", commands=commands, **kwargs)
+        return bool(result)
+
+    async def get_my_commands(self, **kwargs: Any) -> list[BotCommand]:
+        """گرفتن فهرست فرمان‌ها (``getMyCommands``)."""
+        result = await self._request("getMyCommands", **kwargs)
+        return [BotCommand.from_dict(c) for c in result]
+
+    async def delete_my_commands(self, **kwargs: Any) -> bool:
+        """پاک کردن فهرست فرمان‌ها (``deleteMyCommands``)."""
+        result = await self._request("deleteMyCommands", **kwargs)
+        return bool(result)
+
+    async def set_my_settings(
+        self,
+        *,
+        can_join_groups: bool | None = None,
+        has_topics_enabled: bool | None = None,
+        allows_users_to_create_topics: bool | None = None,
+        **kwargs: Any,
+    ) -> bool:
+        """تنظیم عضویت در گروه و موضوع‌های گفتگوی خصوصی (``setMySettings``)."""
+        result = await self._request(
+            "setMySettings",
+            can_join_groups=can_join_groups,
+            has_topics_enabled=has_topics_enabled,
+            allows_users_to_create_topics=allows_users_to_create_topics,
+            **kwargs,
+        )
+        return bool(result)
+
+    async def set_my_name(self, name: str, **kwargs: Any) -> bool:
+        """تغییر نام بازو (``setMyName``)."""
+        if not 1 <= len(name) <= 64:
+            raise ValueError("Expected 1–64 characters")
+        result = await self._request("setMyName", name=name, **kwargs)
+        return bool(result)
+
+    async def get_my_name(self, **kwargs: Any) -> BotName:
+        """خواندن نام بازو (``getMyName``)."""
+        result = await self._request("getMyName", **kwargs)
+        return BotName.from_dict(result)
+
+    async def set_my_description(self, description: str, **kwargs: Any) -> bool:
+        """تنظیم متن خوش‌آمدگویی یا حذف آن با رشته خالی (``setMyDescription``)."""
+        if len(description) > 512:
+            raise ValueError("Expected at most 512 characters")
+        result = await self._request("setMyDescription", description=description, **kwargs)
+        return bool(result)
+
+    async def get_my_description(self, **kwargs: Any) -> BotDescription:
+        """دریافت متن خوش‌آمدگویی (``getMyDescription``)."""
+        result = await self._request("getMyDescription", **kwargs)
+        return BotDescription.from_dict(result)
+
+    async def set_my_short_description(self, short_description: str, **kwargs: Any) -> bool:
+        """تنظیم توضیحات کوتاه پروفایل (``setMyShortDescription``)."""
+        if len(short_description) > 255:
+            raise ValueError("Expected at most 255 characters")
+        result = await self._request(
+            "setMyShortDescription", short_description=short_description, **kwargs
+        )
+        return bool(result)
+
+    async def get_my_short_description(self, **kwargs: Any) -> BotShortDescription:
+        """دریافت توضیحات کوتاه پروفایل (``getMyShortDescription``)."""
+        result = await self._request("getMyShortDescription", **kwargs)
+        return BotShortDescription.from_dict(result)
+
+    async def set_my_profile_photo(
+        self, photo: InputProfilePhotoStatic | FileSource, **kwargs: Any
+    ) -> bool:
+        """بارگذاری عکس جدید با Path یا InputFile (``setMyProfilePhoto``)."""
+        if not isinstance(photo, InputProfilePhotoStatic):
+            photo = InputProfilePhotoStatic(photo)
+        result = await self._request("setMyProfilePhoto", photo=photo, **kwargs)
+        return bool(result)
+
+    async def remove_my_profile_photo(self, **kwargs: Any) -> bool:
+        """حذف تصویر پروفایل بازو (``removeMyProfilePhoto``)."""
+        result = await self._request("removeMyProfilePhoto", **kwargs)
+        return bool(result)
+
     async def send_message(
         self,
         chat_id: str | int,
@@ -356,6 +465,7 @@ class AsyncBaleClient:
         *,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال پیام متنی (متد ``sendMessage``).
@@ -379,6 +489,7 @@ class AsyncBaleClient:
             text=text,
             reply_to_message_id=reply_to_message_id,
             reply_markup=reply_markup,
+            message_thread_id=message_thread_id,
             **kwargs,
         )
         return Message.from_dict(result)
@@ -428,6 +539,8 @@ class AsyncBaleClient:
         caption: str | None = None,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        from_chat_id: int | str | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال تصویر (متد ``sendPhoto``).
@@ -442,6 +555,8 @@ class AsyncBaleClient:
             caption=caption,
             reply_to_message_id=reply_to_message_id,
             reply_markup=reply_markup,
+            from_chat_id=from_chat_id,
+            message_thread_id=message_thread_id,
             **kwargs,
         )
         return Message.from_dict(result)
@@ -454,6 +569,7 @@ class AsyncBaleClient:
         caption: str | None = None,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال فایل صوتی (متد ``sendAudio``)؛ فرمت پشتیبانی‌شده ‎.MP3‎ یا ‎.M4A‎ (تا ۵۰ مگابایت).
@@ -467,6 +583,7 @@ class AsyncBaleClient:
             caption=caption,
             reply_to_message_id=reply_to_message_id,
             reply_markup=reply_markup,
+            message_thread_id=message_thread_id,
             **kwargs,
         )
         return Message.from_dict(result)
@@ -479,6 +596,7 @@ class AsyncBaleClient:
         caption: str | None = None,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال سند/فایل عمومی (متد ``sendDocument``؛ حداکثر ۵۰ مگابایت)."""
@@ -489,6 +607,7 @@ class AsyncBaleClient:
             caption=caption,
             reply_to_message_id=reply_to_message_id,
             reply_markup=reply_markup,
+            message_thread_id=message_thread_id,
             **kwargs,
         )
         return Message.from_dict(result)
@@ -501,6 +620,7 @@ class AsyncBaleClient:
         caption: str | None = None,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال ویدیو (متد ``sendVideo``؛ کلاینت‌های بله از MPEG4 پشتیبانی می‌کنند)."""
@@ -511,6 +631,7 @@ class AsyncBaleClient:
             caption=caption,
             reply_to_message_id=reply_to_message_id,
             reply_markup=reply_markup,
+            message_thread_id=message_thread_id,
             **kwargs,
         )
         return Message.from_dict(result)
@@ -523,6 +644,7 @@ class AsyncBaleClient:
         caption: str | None = None,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال انیمیشن (GIF یا ویدیوی H.264/MPEG-4 AVC بدون صدا)."""
@@ -533,6 +655,7 @@ class AsyncBaleClient:
             caption=caption,
             reply_to_message_id=reply_to_message_id,
             reply_markup=reply_markup,
+            message_thread_id=message_thread_id,
             **kwargs,
         )
         return Message.from_dict(result)
@@ -545,6 +668,7 @@ class AsyncBaleClient:
         caption: str | None = None,
         reply_to_message_id: int | None = None,
         reply_markup: ReplyMarkup | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال پیام صوتی (متد ``sendVoice``).
@@ -558,6 +682,7 @@ class AsyncBaleClient:
             caption=caption,
             reply_to_message_id=reply_to_message_id,
             reply_markup=reply_markup,
+            message_thread_id=message_thread_id,
             **kwargs,
         )
         return Message.from_dict(result)
@@ -570,15 +695,15 @@ class AsyncBaleClient:
         reply_to_message_id: int | None = None,
         **kwargs: Any,
     ) -> list[Message]:
-        """ارسال آلبومی از تصاویر/ویدیوها/اسناد/صوت (متد ``sendMediaGroup``).
+        """ارسال آلبومی از تصاویر و ویدیوها (متد ``sendMediaGroup``).
 
-        اسناد و فایل‌های صوتی فقط با پیام‌هایی از نوع خود در یک آلبوم می‌آیند.
+        ارسال اسناد و فایل‌های صوتی در آلبوم پشتیبانی نمی‌شود.
         فایل‌های محلی داخل :class:`~baleRobot.types.input.InputMedia*`
         به صورت خودکار با مکانیزم ``attach://`` آپلود می‌شوند.
 
         Args:
             chat_id: شناسه‌ی گفتگو.
-            media: آرایه‌ای از InputMediaPhoto/Video/Audio/Document.
+            media: آرایه‌ای از InputMediaPhoto/Video.
         """
         result = await self._request(
             "sendMediaGroup",
@@ -707,6 +832,37 @@ class AsyncBaleClient:
     # ------------------------------------------------------------------ #
     # مدیریت گفتگو و اعضا
     # ------------------------------------------------------------------ #
+    async def create_forum_topic(self, chat_id: str | int, name: str, **kwargs: Any) -> ForumTopic:
+        """ساخت موضوع در گفتگوی خصوصی (``createForumTopic``)."""
+        if not 1 <= len(name) <= 64:
+            raise ValueError("Expected 1–64 characters")
+        result = await self._request("createForumTopic", chat_id=chat_id, name=name, **kwargs)
+        return ForumTopic.from_dict(result)
+
+    async def edit_forum_topic(
+        self, chat_id: str | int, message_thread_id: int, *, name: str | None = None, **kwargs: Any
+    ) -> bool:
+        """تغییر نام موضوع (``editForumTopic``)."""
+        if name and len(name) > 64:
+            raise ValueError("Expected at most 64 characters")
+        result = await self._request(
+            "editForumTopic",
+            chat_id=chat_id,
+            message_thread_id=message_thread_id,
+            name=name,
+            **kwargs,
+        )
+        return bool(result)
+
+    async def delete_forum_topic(
+        self, chat_id: str | int, message_thread_id: int, **kwargs: Any
+    ) -> bool:
+        """حذف موضوع خصوصی (``deleteForumTopic``)."""
+        result = await self._request(
+            "deleteForumTopic", chat_id=chat_id, message_thread_id=message_thread_id, **kwargs
+        )
+        return bool(result)
+
     async def ban_chat_member(
         self,
         chat_id: str | int,
@@ -818,9 +974,9 @@ class AsyncBaleClient:
         return bool(result)
 
     async def unpin_chat_message(self, chat_id: str | int, message_id: int, **kwargs: Any) -> bool:
-        """حذف سنجاق یک پیام مشخص (متد ``unPinChatMessage``)."""
+        """حذف سنجاق یک پیام مشخص (متد ``unpinChatMessage``)."""
         result = await self._request(
-            "unPinChatMessage", chat_id=chat_id, message_id=message_id, **kwargs
+            "unpinChatMessage", chat_id=chat_id, message_id=message_id, **kwargs
         )
         return bool(result)
 
@@ -943,6 +1099,11 @@ class AsyncBaleClient:
     # ------------------------------------------------------------------ #
     # استیکرها
     # ------------------------------------------------------------------ #
+    async def send_sticker(self, chat_id: str | int, sticker: FileSource, **kwargs: Any) -> Message:
+        """ارسال استیکر با شناسه یا فایل (``sendSticker``)."""
+        result = await self._request("sendSticker", chat_id=chat_id, sticker=sticker, **kwargs)
+        return Message.from_dict(result)
+
     async def upload_sticker_file(self, user_id: int, sticker: Any, **kwargs: Any) -> File:
         """آپلود فایل استیکر برای استفاده در متدهای بعدی (متد ``uploadStickerFile``).
 
@@ -1006,6 +1167,7 @@ class AsyncBaleClient:
         *,
         photo_url: str | None = None,
         reply_to_message_id: int | None = None,
+        message_thread_id: int | None = None,
         **kwargs: Any,
     ) -> Message:
         """ارسال درخواست پول/صورتحساب (متد ``sendInvoice``).
@@ -1031,6 +1193,7 @@ class AsyncBaleClient:
             prices=list(prices),
             photo_url=photo_url,
             reply_to_message_id=reply_to_message_id,
+            message_thread_id=message_thread_id,
             **kwargs,
         )
         return Message.from_dict(result)
@@ -1084,10 +1247,98 @@ class AsyncBaleClient:
         )
         return bool(result)
 
+    async def refund_transaction(
+        self, user_id: int, transaction_id: str, *, amount: int | None = None, **kwargs: Any
+    ) -> Refund:
+        """برگشت وجه به ریال، با صفر یا بدون مبلغ کل وجه برگشت می‌خورد (``refundTransaction``)."""
+        if amount is not None and (type(amount) is not int or (amount != 0 and amount < 1000)):
+            raise ValueError("Expected 0 or at least 1000 rials")
+        result = await self._request(
+            "refundTransaction",
+            user_id=user_id,
+            transaction_id=transaction_id,
+            amount=amount,
+            **kwargs,
+        )
+        return Refund.from_dict(result)
+
+    async def refund_star_payment(
+        self, user_id: int, telegram_payment_charge_id: str, **kwargs: Any
+    ) -> bool:
+        """برگشت کامل پرداخت با شناسه رسید (``refundStarPayment``)."""
+        result = await self._request(
+            "refundStarPayment",
+            user_id=user_id,
+            telegram_payment_charge_id=telegram_payment_charge_id,
+            **kwargs,
+        )
+        return bool(result)
+
+    async def get_wallet_transactions(
+        self,
+        provider_token: str,
+        *,
+        page_number: int | None = None,
+        page_size: int | None = None,
+        from_date: int | None = None,
+        to_date: int | None = None,
+        **kwargs: Any,
+    ) -> WalletTransactions:
+        """گردش حساب با بازه زمانی به میلی‌ثانیه (``getWalletTransactions``)."""
+        if any(x is not None and not 1 <= x <= 100 for x in (page_number, page_size)):
+            raise ValueError("Expected page number and size in 1..100")
+        if (from_date is None) != (to_date is None) or (
+            from_date is not None and to_date is not None and from_date > to_date
+        ):
+            raise ValueError("Expected a complete, ordered millisecond range")
+        result = await self._request(
+            "getWalletTransactions",
+            provider_token=provider_token,
+            page_number=page_number,
+            page_size=page_size,
+            from_date=from_date,
+            to_date=to_date,
+            **kwargs,
+        )
+        return WalletTransactions.from_dict(result)
+
+    async def get_wallet_balance(self, provider_token: str, **kwargs: Any) -> WalletBalance:
+        """دریافت موجودی ریالی و تنظیمات تسویه (``getWalletBalance``)."""
+        result = await self._request("getWalletBalance", provider_token=provider_token, **kwargs)
+        return WalletBalance.from_dict(result)
+
+    async def settlement(self, provider_token: str, request_id: str, **kwargs: Any) -> Settlement:
+        """ثبت درخواست تسویه با UUID یکتا، نتیجه را پیگیری کنید (``settlement``)."""
+        UUID(request_id)
+        result = await self._request(
+            "settlement", provider_token=provider_token, request_id=request_id, **kwargs
+        )
+        return Settlement.from_dict(result)
+
+    async def inquire_settlement(
+        self, provider_token: str, request_id: str, **kwargs: Any
+    ) -> SettlementStatus:
+        """پیگیری تسویه با همان UUID (``inquireSettlement``)."""
+        UUID(request_id)
+        result = await self._request(
+            "inquireSettlement", provider_token=provider_token, request_id=request_id, **kwargs
+        )
+        return SettlementStatus.from_dict(result)
+
+    async def set_daily_cashout(
+        self, provider_token: str, enabled: bool, **kwargs: Any
+    ) -> DailyCashout:
+        """تغییر تسویه خودکار برای کل کیف پول تجاری (``setDailyCashout``)."""
+        result = await self._request(
+            "setDailyCashout", provider_token=provider_token, enabled=enabled, **kwargs
+        )
+        return DailyCashout.from_dict(result)
+
     async def inquire_transaction(self, transaction_id: str, **kwargs: Any) -> Transaction:
         """استعلام وضعیت یک تراکنش (متد اختصاصی بله ``inquireTransaction``).
 
-        وضعیت‌های ممکن: ``pending``، ``paid``، ``failed`` و ``rejected``.
+        وضعیت‌های ممکن: ``pending``، ``paid``، ``failed``، ``rejected``،
+        ``partially_refunded`` و ``refunded``.
         """
         result = await self._request("inquireTransaction", transaction_id=transaction_id, **kwargs)
         return Transaction.from_dict(result)
@@ -1102,8 +1353,7 @@ class AsyncBaleClient:
         رشته‌ی خالی بفرستید.
 
         .. note::
-            در مستندات فعلی بازو پارامتر ``secret_token`` ذکر نشده است؛ در صورت
-            نیاز می‌توانید آن را با ``**kwargs`` ارسال کنید.
+            در مستندات فعلی بازو پارامتر ``secret_token`` ذکر نشده است.
         """
         result = await self._request("setWebhook", url=url, **kwargs)
         return bool(result)

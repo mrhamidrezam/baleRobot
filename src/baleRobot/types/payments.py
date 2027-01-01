@@ -66,7 +66,8 @@ class SuccessfulPayment(BaleObject):
 class Transaction(BaleObject):
     """اطلاعات یک تراکنش (خروجی متد ``inquireTransaction``).
 
-    وضعیت‌های ممکن: ``pending``، ``paid``، ``failed``، ``rejected``.
+    وضعیت‌های ممکن: ``pending``، ``paid``، ``failed``، ``rejected``،
+    ``partially_refunded``، ``refunded``.
     """
 
     id: str = ""
@@ -74,3 +75,4 @@ class Transaction(BaleObject):
     user_id: int | None = field(default=None, metadata={"api": "userID"})
     amount: int | None = None
     created_at: int | None = field(default=None, metadata={"api": "createdAt"})
+    provider_payment_charge_id: str | None = None

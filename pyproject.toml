@@ -43,7 +43,7 @@ dev = ["pytest>=8.0", "anyio>=4.0", "ruff>=0.8", "build>=1.2"]
 [project.urls]
 Homepage = "https://github.com/mrhamidrezam/baleRobot"
 Repository = "https://github.com/mrhamidrezam/baleRobot"
-Documentation = "https://github.com/mrhamidrezam/baleRobot#readme"
+Documentation = "https://mrhamidrezam.github.io/baleRobot/"
 Issues = "https://github.com/mrhamidrezam/baleRobot/issues"
 Changelog = "https://github.com/mrhamidrezam/baleRobot/blob/main/CHANGELOG.md"
 
@@ -57,6 +57,7 @@ packages = ["src/baleRobot"]
 include = [
     "/src",
     "/tests",
+    "/docs/js/app.js",
     "/examples",
     "/README.md",
     "/README.fa.md",

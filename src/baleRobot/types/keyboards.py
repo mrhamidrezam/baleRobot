@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
 from .base import BaleObject
 
@@ -66,6 +66,7 @@ class KeyboardButton(BaleObject):
     request_contact: bool | None = None
     request_location: bool | None = None
     web_app: WebAppInfo | dict[str, Any] | None = None
+    style: Literal["primary", "success", "danger"] | None = None
 
 
 @dataclass
@@ -118,6 +119,8 @@ class InlineKeyboardButton(BaleObject):
     callback_data: str | None = None
     web_app: WebAppInfo | dict[str, Any] | None = None
     copy_text: CopyTextButton | dict[str, Any] | None = None
+    style: Literal["primary", "success", "danger"] | None = None
+    disabled: dict[str, Any] | None = None
 
     def __post_init__(self) -> None:
         if isinstance(self.web_app, dict):
@@ -151,7 +154,7 @@ class InlineKeyboardMarkup(BaleObject):
     @classmethod
     def quick(
         cls,
-        rows: Sequence[Sequence[str | InlineKeyboardButton | dict[str, Any]]],
+        rows: Sequence[Sequence[str | tuple[str, str] | InlineKeyboardButton | dict[str, Any]]],
     ) -> InlineKeyboardMarkup:
         """ساخت سریع صفحه‌کلید inline.
 
